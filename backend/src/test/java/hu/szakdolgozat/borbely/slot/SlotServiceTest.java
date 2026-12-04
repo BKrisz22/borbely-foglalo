@@ -223,8 +223,9 @@ class SlotServiceTest {
     private SlotService at(String localDateTime) {
         Clock clock = Clock.fixed(LocalDateTime.parse(localDateTime).atZone(BUDAPEST).toInstant(), ZoneOffset.UTC);
         ScheduleProperties properties = new ScheduleProperties(BUDAPEST, 30);
-        return new SlotService(barbers, schedule, bookings, new SlidingWindowSlotFinder(),
-                new ScheduleTime(clock, properties), properties);
+        ScheduleTime time = new ScheduleTime(clock, properties);
+        return new SlotService(barbers, schedule, bookings,
+                new DaySlotCalculator(new SlidingWindowSlotFinder(), time), time, properties);
     }
 
     private void open(LocalDate day, String start, String end) {

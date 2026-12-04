@@ -18,14 +18,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * A foglalható kezdőpontok kiszámítása:
+ * A foglalható kezdőpontok kiszámítása (az első három lépést egy napra a {@link DaySlotCalculator} végzi):
  * <ol>
  *   <li>a nap munkaidő-sávjai megnyitják a 15 perces slotokat;</li>
  *   <li>a nem lemondott foglalások és a távollétek lezárják azokat, amelyekbe belelógnak;</li>
@@ -43,16 +42,16 @@ public class SlotService {
     private final BarberService barbers;
     private final ScheduleQuery schedule;
     private final BookingQuery bookings;
-    private final SlotFinder finder;
+    private final DaySlotCalculator calculator;
     private final ScheduleTime time;
     private final ScheduleProperties properties;
 
-    public SlotService(BarberService barbers, ScheduleQuery schedule, BookingQuery bookings, SlotFinder finder,
-                       ScheduleTime time, ScheduleProperties properties) {
+    public SlotService(BarberService barbers, ScheduleQuery schedule, BookingQuery bookings,
+                       DaySlotCalculator calculator, ScheduleTime time, ScheduleProperties properties) {
         this.barbers = barbers;
         this.schedule = schedule;
         this.bookings = bookings;
-        this.finder = finder;
+        this.calculator = calculator;
         this.time = time;
         this.properties = properties;
     }
@@ -67,7 +66,7 @@ public class SlotService {
             return List.of();
         }
         Window window = load(barberId, date, date);
-        return startsOn(barber, service, date, window, earliestStart(barber)).stream()
+        return startsOn(service, date, window, earliestStart(barber)).stream()
                 .map(start -> new SlotResponse(start, time.localTime(start)))
                 .toList();
     }
@@ -91,7 +90,7 @@ public class SlotService {
         Instant earliest = earliestStart(barber);
         List<LocalDate> days = new ArrayList<>();
         for (LocalDate day = first; !day.isAfter(last); day = day.plusDays(1)) {
-            if (!startsOn(barber, service, day, window, earliest).isEmpty()) {
+            if (!startsOn(service, day, window, earliest).isEmpty()) {
                 days.add(day);
             }
         }
@@ -111,56 +110,15 @@ public class SlotService {
             return false;
         }
         Instant earliest = applyLeadTime ? earliestStart(barber) : time.now();
-        return startsOn(barber, service, date, load(barber.getId(), date, date), earliest).contains(startAt);
+        return startsOn(service, date, load(barber.getId(), date, date), earliest).contains(startAt);
     }
 
     /** Egy nap foglalható kezdőpontjai UTC-ben; a legkorábbi elfogadott kezdés {@code earliest}. */
-    private List<Instant> startsOn(Barber barber, ServiceOffering service, LocalDate date, Window window,
-                                   Instant earliest) {
-        List<Availability> open = window.availability().getOrDefault(date, List.of());
-        if (open.isEmpty()) {
-            return List.of();
-        }
-        SlotGrid grid = new SlotGrid();
-        for (Availability slot : open) {
-            grid.open(minuteOf(slot.getStartTime()), minuteOf(slot.getEndTime()));
-        }
-        closeNonexistentTimes(grid, date);
-        Instant dayStart = time.startOfDay(date);
-        Instant dayEnd = time.startOfDay(date.plusDays(1));
-        for (Booking booking : window.bookings()) {
-            block(grid, date, dayStart, dayEnd, booking.getStartAt(), booking.getEndAt());
-        }
-        for (TimeOff timeOff : window.timeOffs()) {
-            block(grid, date, dayStart, dayEnd, timeOff.getStartAt(), timeOff.getEndAt());
-        }
-
-        int k = SlotGrid.slotsNeeded(service.getDurationMinutes());
-        return finder.findStarts(grid.free(), k).stream()
-                .map(index -> time.toInstant(date, SlotGrid.startOf(index)))
+    private List<Instant> startsOn(ServiceOffering service, LocalDate date, Window window, Instant earliest) {
+        return calculator.freeStarts(date, window.availability().getOrDefault(date, List.of()),
+                        window.bookings(), window.timeOffs(), service.getDurationMinutes()).stream()
                 .filter(start -> !start.isBefore(earliest))
                 .toList();
-    }
-
-    /**
-     * A tavaszi óraátállítás napján helyi idő szerint 2:00 és 3:00 között nincs idő. Ezek a slotok
-     * zártak maradnak, különben 3:00-ra csúsznának, és ugyanaz a kezdőpont kétszer szerepelne.
-     * Az őszi átállításkor kétszer előforduló órát a rács egyszer, az első előfordulásával kezeli;
-     * egy borbélyüzlet ebben az órában nem dolgozik.
-     */
-    private void closeNonexistentTimes(SlotGrid grid, LocalDate date) {
-        for (int i = 0; i < SlotGrid.SLOTS_PER_DAY; i++) {
-            if (!time.exists(date, SlotGrid.startOf(i))) {
-                grid.block(i * SlotGrid.SLOT_MINUTES, (i + 1) * SlotGrid.SLOT_MINUTES);
-            }
-        }
-    }
-
-    /** Lezárja a rácson egy foglalás vagy távollét napra eső részét. */
-    private void block(SlotGrid grid, LocalDate date, Instant dayStart, Instant dayEnd, Instant start, Instant end) {
-        if (start.isBefore(dayEnd) && end.isAfter(dayStart)) {
-            grid.block(time.minuteOfDay(date, start), time.minuteOfDay(date, end));
-        }
     }
 
     /** Az időszak munkaidő-sávjai, foglalásai és távollétei, három lekérdezéssel. */
@@ -190,10 +148,6 @@ public class SlotService {
                 .filter(service -> service.getId().equals(serviceId) && service.isActive())
                 .findFirst()
                 .orElseThrow(() -> new BadRequestException("barber.doesNotOffer", serviceId));
-    }
-
-    private static int minuteOf(LocalTime time) {
-        return time.getHour() * 60 + time.getMinute();
     }
 
     /** Egy időszak adatai, hogy a napok kiszámításához ne kelljen naponta lekérdezni. */

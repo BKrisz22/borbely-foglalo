@@ -14,12 +14,8 @@ import hu.szakdolgozat.borbely.security.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -34,9 +30,6 @@ import java.util.List;
  */
 @Service
 public class AvailabilityService {
-
-    private static final Comparator<AvailabilitySlotRequest> CHRONOLOGICAL =
-            Comparator.comparing(AvailabilitySlotRequest::workDate).thenComparing(AvailabilitySlotRequest::startTime);
 
     private final AvailabilityRepository availabilities;
     private final BookingQuery bookings;
@@ -75,20 +68,9 @@ public class AvailabilityService {
         Barber barber = access.requireManageable(barberId, actor);
         LocalDate source = request.sourceWeekStart();
         LocalDate target = request.targetWeekStart();
-        if (source.getDayOfWeek() != DayOfWeek.MONDAY || target.getDayOfWeek() != DayOfWeek.MONDAY) {
-            throw new BadRequestException("schedule.weekStartNotMonday");
-        }
-        if (source.equals(target)) {
-            throw new BadRequestException("schedule.sameWeek");
-        }
-        long shiftDays = ChronoUnit.DAYS.between(source, target);
-        List<AvailabilitySlotRequest> copies = findBetween(barberId, source, source.plusDays(6)).stream()
-                .map(slot -> new AvailabilitySlotRequest(
-                        slot.getWorkDate().plusDays(shiftDays), slot.getStartTime(), slot.getEndTime()))
-                .toList();
-        if (copies.isEmpty()) {
-            throw new BadRequestException("schedule.sourceWeekEmpty");
-        }
+        WeekCopier.requireValidWeeks(source, target);
+        List<AvailabilitySlotRequest> copies =
+                WeekCopier.copies(source, target, findBetween(barberId, source, source.plusDays(6)));
         return toResponses(createSlots(barber, copies));
     }
 
@@ -99,11 +81,11 @@ public class AvailabilityService {
         access.requireManageable(barberId, actor);
         Availability slot = find(barberId, id);
         requireNotPast(slot, "availability.pastNotEditable");
-        requireValidTimes(request.startTime(), request.endTime());
+        AvailabilityRules.requireValidTimes(request.startTime(), request.endTime());
 
         for (Availability other : findBetween(barberId, slot.getWorkDate(), slot.getWorkDate())) {
-            if (!other.getId().equals(id) && overlaps(request.startTime(), request.endTime(), other)) {
-                throw new ConflictException("availability.overlapsExisting", describe(other));
+            if (!other.getId().equals(id) && AvailabilityRules.overlaps(request.startTime(), request.endTime(), other)) {
+                throw new ConflictException("availability.overlapsExisting", AvailabilityRules.describe(other));
             }
         }
 
@@ -134,36 +116,27 @@ public class AvailabilityService {
         availabilities.delete(slot);
     }
 
-    /**
-     * Ellenőrzi és elmenti az új sávokat. A kérésen belüli átfedéshez elég időrendbe tenni őket,
-     * és csak a szomszédokat összevetni: ha két sáv átfed, a köztük lévő is átfedi az elsőt.
-     */
+    /** Ellenőrzi és elmenti az új sávokat; ha bármelyik hibás vagy ütközik, egyik sem kerül be. */
     private List<Availability> createSlots(Barber barber, List<AvailabilitySlotRequest> slots) {
         LocalDate today = time.today();
         for (AvailabilitySlotRequest slot : slots) {
-            requireValidTimes(slot.startTime(), slot.endTime());
+            AvailabilityRules.requireValidTimes(slot.startTime(), slot.endTime());
             if (slot.workDate().isBefore(today)) {
                 throw new BadRequestException("availability.pastDay", slot.workDate().toString());
             }
         }
 
-        List<AvailabilitySlotRequest> sorted = slots.stream().sorted(CHRONOLOGICAL).toList();
-        for (int i = 1; i < sorted.size(); i++) {
-            AvailabilitySlotRequest previous = sorted.get(i - 1);
-            AvailabilitySlotRequest current = sorted.get(i);
-            if (previous.workDate().equals(current.workDate()) && current.startTime().isBefore(previous.endTime())) {
-                throw new ConflictException("availability.overlapInRequest",
-                        describe(current.workDate(), current.startTime(), current.endTime()));
-            }
-        }
+        List<AvailabilitySlotRequest> sorted = slots.stream().sorted(AvailabilityRules.CHRONOLOGICAL).toList();
+        AvailabilityRules.requireNoOverlapWithin(sorted);
 
         LocalDate first = sorted.getFirst().workDate();
         LocalDate last = sorted.getLast().workDate();
         List<Availability> existing = findBetween(barber.getId(), first, last);
         for (AvailabilitySlotRequest slot : sorted) {
             for (Availability other : existing) {
-                if (other.getWorkDate().equals(slot.workDate()) && overlaps(slot.startTime(), slot.endTime(), other)) {
-                    throw new ConflictException("availability.overlapsExisting", describe(other));
+                if (other.getWorkDate().equals(slot.workDate())
+                        && AvailabilityRules.overlaps(slot.startTime(), slot.endTime(), other)) {
+                    throw new ConflictException("availability.overlapsExisting", AvailabilityRules.describe(other));
                 }
             }
         }
@@ -195,32 +168,6 @@ public class AvailabilityService {
         if (slot.getWorkDate().isBefore(time.today())) {
             throw new BadRequestException(messageKey);
         }
-    }
-
-    private static void requireValidTimes(LocalTime start, LocalTime end) {
-        if (!onQuarterHour(start) || !onQuarterHour(end)) {
-            throw new BadRequestException("availability.quarterHour");
-        }
-        if (!end.isAfter(start)) {
-            throw new BadRequestException("availability.endBeforeStart");
-        }
-    }
-
-    private static boolean onQuarterHour(LocalTime time) {
-        return time.getMinute() % 15 == 0 && time.getSecond() == 0 && time.getNano() == 0;
-    }
-
-    /** Két, ugyanarra a napra eső sáv átfedi-e egymást. A sávok félig nyitottak: a 9–12 és a 12–14 nem fed át. */
-    private static boolean overlaps(LocalTime start, LocalTime end, Availability other) {
-        return start.isBefore(other.getEndTime()) && other.getStartTime().isBefore(end);
-    }
-
-    private static String describe(Availability slot) {
-        return describe(slot.getWorkDate(), slot.getStartTime(), slot.getEndTime());
-    }
-
-    private static String describe(LocalDate date, LocalTime start, LocalTime end) {
-        return date + " " + start + "–" + end;
     }
 
     private static List<AvailabilityResponse> toResponses(List<Availability> slots) {

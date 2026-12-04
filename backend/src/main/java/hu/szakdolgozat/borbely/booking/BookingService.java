@@ -49,16 +49,16 @@ public class BookingService {
     private final BarberService barbers;
     private final SlotService slots;
     private final ScheduleTime time;
-    private final BookingProperties properties;
+    private final BookingRules rules;
 
     public BookingService(BookingRepository bookings, UserService users, BarberService barbers,
-                          SlotService slots, ScheduleTime time, BookingProperties properties) {
+                          SlotService slots, ScheduleTime time, BookingRules rules) {
         this.bookings = bookings;
         this.users = users;
         this.barbers = barbers;
         this.slots = slots;
         this.time = time;
-        this.properties = properties;
+        this.rules = rules;
     }
 
     @Transactional
@@ -150,15 +150,8 @@ public class BookingService {
     @Transactional
     public BookingResponse cancel(Long id, CurrentUser actor) {
         Booking booking = findVisible(id, actor);
-        requireBooked(booking);
         Instant now = time.now();
-        if (isStaff(booking, actor)) {
-            if (!now.isBefore(booking.getStartAt())) {
-                throw new ConflictException("booking.alreadyStarted");
-            }
-        } else if (now.isAfter(booking.getStartAt().minus(properties.cancelDeadline()))) {
-            throw new ConflictException("booking.cancelDeadline", properties.cancelDeadline().toHours());
-        }
+        rules.checkCancellable(booking, actor, now);
         booking.cancel(now);
         return BookingResponse.from(booking);
     }
@@ -177,13 +170,7 @@ public class BookingService {
 
     private BookingResponse close(Long id, CurrentUser actor, Consumer<Booking> action) {
         Booking booking = findVisible(id, actor);
-        if (!isStaff(booking, actor)) {
-            throw new ForbiddenException("booking.closeNotAllowed");
-        }
-        requireBooked(booking);
-        if (time.now().isBefore(booking.getStartAt())) {
-            throw new ConflictException("booking.notStartedYet");
-        }
+        rules.checkClosable(booking, actor, time.now());
         action.accept(booking);
         return BookingResponse.from(booking);
     }
@@ -195,24 +182,10 @@ public class BookingService {
     private Booking findVisible(Long id, CurrentUser actor) {
         Booking booking = bookings.findWithDetailsById(id)
                 .orElseThrow(() -> new NotFoundException("booking.notFound", id));
-        Long actorId = actor.id();
-        boolean visible = isStaff(booking, actor) || booking.getCustomer().getId().equals(actorId);
-        if (!visible) {
+        if (!rules.isVisibleTo(booking, actor)) {
             throw new NotFoundException("booking.notFound", id);
         }
         return booking;
-    }
-
-    /** A tulajdonos vagy a foglalás borbélya. */
-    private static boolean isStaff(Booking booking, CurrentUser actor) {
-        return actor.isOwner()
-                || booking.getBarber().getUser().getId().equals(actor.id());
-    }
-
-    private static void requireBooked(Booking booking) {
-        if (booking.getStatus() != BookingStatus.BOOKED) {
-            throw new ConflictException("booking.notActive");
-        }
     }
 
     private static Long requireActor(Long actorId) {
