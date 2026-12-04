@@ -6,12 +6,11 @@ import hu.szakdolgozat.borbely.barber.dto.BarberResponse;
 import hu.szakdolgozat.borbely.barber.dto.BarberServicesRequest;
 import hu.szakdolgozat.borbely.barber.dto.BarberUpdateRequest;
 import hu.szakdolgozat.borbely.barber.dto.BarberView;
-import hu.szakdolgozat.borbely.security.Authentications;
+import hu.szakdolgozat.borbely.common.ForbiddenException;
+import hu.szakdolgozat.borbely.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -33,18 +32,18 @@ public class BarberController {
 
     /**
      * Borbélylista. A tulajdonos a teljes adatokat kapja (e-mail-címmel, kérésre a kikapcsoltakkal is),
-     * mindenki más csak az aktív borbélyok nyilvános adatait. Bejelentkezés nélkül az authentication null.
+     * mindenki más csak az aktív borbélyok nyilvános adatait. Bejelentkezés nélkül a CurrentUser névtelen (ANONYMOUS).
      */
     @GetMapping
     public List<? extends BarberView> list(
             @RequestParam(name = "serviceId", required = false) Long serviceId,
             @RequestParam(name = "includeInactive", defaultValue = "false") boolean includeInactive,
-            Authentication authentication) {
-        if (Authentications.isOwner(authentication)) {
+            CurrentUser actor) {
+        if (actor.isOwner()) {
             return barbers.list(serviceId, includeInactive);
         }
         if (includeInactive) {
-            throw new AccessDeniedException("A kikapcsolt borbélyokat csak a tulajdonos láthatja.");
+            throw new ForbiddenException("barber.inactiveOwnerOnly");
         }
         return barbers.listPublic(serviceId);
     }
@@ -54,8 +53,8 @@ public class BarberController {
      * a saját foglalási határidejét is látja), más csak az aktív borbély nyilvános adatait.
      */
     @GetMapping("/{id}")
-    public BarberView get(@PathVariable("id") Long id, Authentication authentication) {
-        return barbers.getFor(id, authentication);
+    public BarberView get(@PathVariable("id") Long id, CurrentUser actor) {
+        return barbers.getFor(id, actor);
     }
 
     @PostMapping
@@ -79,8 +78,8 @@ public class BarberController {
     @PutMapping("/{id}/profile")
     public BarberResponse updateProfile(@PathVariable("id") Long id,
                                         @Valid @RequestBody BarberProfileRequest request,
-                                        Authentication authentication) {
-        return barbers.updateProfile(id, request, authentication);
+                                        CurrentUser actor) {
+        return barbers.updateProfile(id, request, actor);
     }
 
     /**

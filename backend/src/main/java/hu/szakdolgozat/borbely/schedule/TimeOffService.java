@@ -7,7 +7,7 @@ import hu.szakdolgozat.borbely.common.ConflictException;
 import hu.szakdolgozat.borbely.common.NotFoundException;
 import hu.szakdolgozat.borbely.schedule.dto.TimeOffCreateRequest;
 import hu.szakdolgozat.borbely.schedule.dto.TimeOffResponse;
-import org.springframework.security.core.Authentication;
+import hu.szakdolgozat.borbely.security.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,8 +40,8 @@ public class TimeOffService {
 
     /** A két nap (helyi idő szerint, mindkettőt beleértve) közé eső távollétek. */
     @Transactional(readOnly = true)
-    public List<TimeOffResponse> list(Long barberId, LocalDate from, LocalDate to, Authentication authentication) {
-        access.requireManageable(barberId, authentication);
+    public List<TimeOffResponse> list(Long barberId, LocalDate from, LocalDate to, CurrentUser actor) {
+        access.requireManageable(barberId, actor);
         ScheduleTime.requireValidRange(from, to);
         return timeOffs.findOverlapping(barberId, time.startOfDay(from), time.startOfDay(to.plusDays(1))).stream()
                 .map(TimeOffResponse::from)
@@ -49,8 +49,8 @@ public class TimeOffService {
     }
 
     @Transactional
-    public TimeOffResponse create(Long barberId, TimeOffCreateRequest request, Authentication authentication) {
-        Barber barber = access.requireManageable(barberId, authentication);
+    public TimeOffResponse create(Long barberId, TimeOffCreateRequest request, CurrentUser actor) {
+        Barber barber = access.requireManageable(barberId, actor);
         Instant start = request.startAt().toInstant();
         Instant end = request.endAt().toInstant();
 
@@ -77,8 +77,8 @@ public class TimeOffService {
 
     /** Távollét törlése; a már lezajlott távollét nem törölhető. */
     @Transactional
-    public void delete(Long barberId, Long id, Authentication authentication) {
-        access.requireManageable(barberId, authentication);
+    public void delete(Long barberId, Long id, CurrentUser actor) {
+        access.requireManageable(barberId, actor);
         TimeOff timeOff = timeOffs.findByIdAndBarberId(id, barberId)
                 .orElseThrow(() -> new NotFoundException("timeOff.notFound", id));
         if (!timeOff.getEndAt().isAfter(time.now())) {

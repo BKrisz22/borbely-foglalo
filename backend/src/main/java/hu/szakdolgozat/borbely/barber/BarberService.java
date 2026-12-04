@@ -8,15 +8,14 @@ import hu.szakdolgozat.borbely.barber.dto.BarberServicesRequest;
 import hu.szakdolgozat.borbely.barber.dto.BarberUpdateRequest;
 import hu.szakdolgozat.borbely.barber.dto.BarberView;
 import hu.szakdolgozat.borbely.common.ConflictException;
+import hu.szakdolgozat.borbely.common.ForbiddenException;
 import hu.szakdolgozat.borbely.common.NotFoundException;
-import hu.szakdolgozat.borbely.security.Authentications;
+import hu.szakdolgozat.borbely.security.CurrentUser;
 import hu.szakdolgozat.borbely.serviceoffering.ServiceOffering;
 import hu.szakdolgozat.borbely.serviceoffering.ServiceOfferingRepository;
 import hu.szakdolgozat.borbely.user.AppUser;
 import hu.szakdolgozat.borbely.user.AppUserRepository;
 import hu.szakdolgozat.borbely.user.Role;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -77,9 +76,9 @@ public class BarberService {
      * csak egy aktív borbély nyilvános adatait; kikapcsolt borbélynál 404, mintha nem is létezne.
      */
     @Transactional(readOnly = true)
-    public BarberView getFor(Long id, Authentication authentication) {
+    public BarberView getFor(Long id, CurrentUser actor) {
         Barber barber = find(id);
-        if (Authentications.isOwner(authentication) || isOwnProfile(barber, authentication)) {
+        if (actor.isOwner() || isOwnProfile(barber, actor)) {
             return BarberResponse.from(barber);
         }
         if (!barber.isActive()) {
@@ -129,10 +128,10 @@ public class BarberService {
      * a tulajdonos bárkiét módosíthatja; a nevet, az aktív állapotot és a szolgáltatásokat csak a tulajdonos.
      */
     @Transactional
-    public BarberResponse updateProfile(Long id, BarberProfileRequest request, Authentication authentication) {
+    public BarberResponse updateProfile(Long id, BarberProfileRequest request, CurrentUser actor) {
         Barber barber = find(id);
-        if (!Authentications.isOwner(authentication) && !isOwnProfile(barber, authentication)) {
-            throw new AccessDeniedException("Csak a saját profilodat módosíthatod.");
+        if (!actor.isOwner() && !isOwnProfile(barber, actor)) {
+            throw new ForbiddenException("barber.onlyOwnProfile");
         }
         barber.setBio(blankToNull(request.bio()));
         barber.setMinLeadMinutes(request.minLeadMinutes());
@@ -154,8 +153,8 @@ public class BarberService {
     }
 
     /** A bejelentkezett felhasználó maga ez a borbély-e (névtelen kérésnél nem). */
-    private static boolean isOwnProfile(Barber barber, Authentication authentication) {
-        return barber.getUser().getId().equals(Authentications.userId(authentication));
+    private static boolean isOwnProfile(Barber barber, CurrentUser actor) {
+        return barber.getUser().getId().equals(actor.id());
     }
 
     /** Szolgáltatás szerinti szűrés, majd névsor a magyar ábécé szerint ({@link Collator}). */

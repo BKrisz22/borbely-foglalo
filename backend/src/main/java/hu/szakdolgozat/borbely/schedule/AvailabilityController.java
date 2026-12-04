@@ -4,10 +4,10 @@ import hu.szakdolgozat.borbely.schedule.dto.AvailabilityCreateRequest;
 import hu.szakdolgozat.borbely.schedule.dto.AvailabilityResponse;
 import hu.szakdolgozat.borbely.schedule.dto.AvailabilityUpdateRequest;
 import hu.szakdolgozat.borbely.schedule.dto.CopyWeekRequest;
+import hu.szakdolgozat.borbely.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -34,8 +34,8 @@ public class AvailabilityController {
             @PathVariable("barberId") Long barberId,
             @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            Authentication authentication) {
-        return availability.list(barberId, from, to, authentication);
+            CurrentUser actor) {
+        return availability.list(barberId, from, to, actor);
     }
 
     /** Egy vagy több sáv felvétele; vagy mind bekerül, vagy egyik sem. */
@@ -43,8 +43,8 @@ public class AvailabilityController {
     @ResponseStatus(HttpStatus.CREATED)
     public List<AvailabilityResponse> create(@PathVariable("barberId") Long barberId,
                                              @Valid @RequestBody AvailabilityCreateRequest request,
-                                             Authentication authentication) {
-        return availability.create(barberId, request.slots(), authentication);
+                                             CurrentUser actor) {
+        return availability.create(barberId, request.slots(), actor);
     }
 
     /** Az egyik hét sávjainak átmásolása egy másik hétre („előző hét másolása”). */
@@ -52,23 +52,23 @@ public class AvailabilityController {
     @ResponseStatus(HttpStatus.CREATED)
     public List<AvailabilityResponse> copyWeek(@PathVariable("barberId") Long barberId,
                                                @Valid @RequestBody CopyWeekRequest request,
-                                               Authentication authentication) {
-        return availability.copyWeek(barberId, request, authentication);
+                                               CurrentUser actor) {
+        return availability.copyWeek(barberId, request, actor);
     }
 
     @PutMapping("/{id}")
     public AvailabilityResponse update(@PathVariable("barberId") Long barberId,
                                        @PathVariable("id") Long id,
                                        @Valid @RequestBody AvailabilityUpdateRequest request,
-                                       Authentication authentication) {
-        return availability.update(barberId, id, request, authentication);
+                                       CurrentUser actor) {
+        return availability.update(barberId, id, request, actor);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable("barberId") Long barberId,
                        @PathVariable("id") Long id,
-                       Authentication authentication) {
-        availability.delete(barberId, id, authentication);
+                       CurrentUser actor) {
+        availability.delete(barberId, id, actor);
     }
 }

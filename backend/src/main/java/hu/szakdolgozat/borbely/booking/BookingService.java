@@ -6,17 +6,16 @@ import hu.szakdolgozat.borbely.booking.dto.BookingCreateRequest;
 import hu.szakdolgozat.borbely.booking.dto.BookingResponse;
 import hu.szakdolgozat.borbely.common.BadRequestException;
 import hu.szakdolgozat.borbely.common.ConflictException;
+import hu.szakdolgozat.borbely.common.ForbiddenException;
 import hu.szakdolgozat.borbely.common.NotFoundException;
 import hu.szakdolgozat.borbely.schedule.ScheduleTime;
-import hu.szakdolgozat.borbely.security.Authentications;
+import hu.szakdolgozat.borbely.security.CurrentUser;
 import hu.szakdolgozat.borbely.serviceoffering.ServiceOffering;
 import hu.szakdolgozat.borbely.slot.SlotService;
 import hu.szakdolgozat.borbely.user.AppUser;
 import hu.szakdolgozat.borbely.user.AppUserRepository;
 import hu.szakdolgozat.borbely.user.Role;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,14 +62,14 @@ public class BookingService {
     }
 
     @Transactional
-    public BookingResponse create(BookingCreateRequest request, Authentication authentication) {
-        boolean byCustomer = Authentications.hasRole(authentication, Role.CUSTOMER);
-        Long actorId = Authentications.userId(authentication);
+    public BookingResponse create(BookingCreateRequest request, CurrentUser actor) {
+        boolean byCustomer = actor.hasRole(Role.CUSTOMER);
+        Long actorId = actor.id();
         Long customerId;
         if (byCustomer) {
             customerId = requireActor(actorId);
             if (request.customerId() != null && !request.customerId().equals(customerId)) {
-                throw new AccessDeniedException("Vendégként csak a saját nevedre foglalhatsz.");
+                throw new ForbiddenException("booking.customerOnlyOwnName");
             }
         } else {
             customerId = request.customerId();
@@ -80,9 +79,9 @@ public class BookingService {
         }
 
         Barber barber = slots.requireActiveBarber(request.barberId());
-        if (!byCustomer && !Authentications.isOwner(authentication)
+        if (!byCustomer && !actor.isOwner()
                 && !barber.getUser().getId().equals(requireActor(actorId))) {
-            throw new AccessDeniedException("Borbélyként csak a saját naptáradba vehetsz fel foglalást.");
+            throw new ForbiddenException("booking.barberOnlyOwnCalendar");
         }
         ServiceOffering service = SlotService.requireOffered(barber, request.serviceId());
 
@@ -114,24 +113,24 @@ public class BookingService {
      * szűrő elhagyható.
      */
     @Transactional(readOnly = true)
-    public List<BookingResponse> list(LocalDate from, LocalDate to, Long barberId, Authentication authentication) {
+    public List<BookingResponse> list(LocalDate from, LocalDate to, Long barberId, CurrentUser actor) {
         ScheduleTime.requireValidRange(from, to);
         Instant start = time.startOfDay(from);
         Instant end = time.startOfDay(to.plusDays(1));
         List<Booking> result;
-        if (Authentications.isOwner(authentication)) {
+        if (actor.isOwner()) {
             result = barberId == null
                     ? bookings.findAllBetween(start, end)
                     : bookings.findForBarber(barberId, start, end);
-        } else if (Authentications.hasRole(authentication, Role.BARBER)) {
-            Barber own = barbers.findByUserId(requireActor(Authentications.userId(authentication)))
+        } else if (actor.hasRole(Role.BARBER)) {
+            Barber own = barbers.findByUserId(requireActor(actor.id()))
                     .orElseThrow(() -> new NotFoundException("booking.noBarberProfile"));
             if (barberId != null && !barberId.equals(own.getId())) {
-                throw new AccessDeniedException("Csak a saját naptáradat láthatod.");
+                throw new ForbiddenException("booking.onlyOwnCalendar");
             }
             result = bookings.findForBarber(own.getId(), start, end);
         } else {
-            result = bookings.findForCustomer(requireActor(Authentications.userId(authentication)), start, end)
+            result = bookings.findForCustomer(requireActor(actor.id()), start, end)
                     .stream()
                     .filter(booking -> barberId == null || booking.getBarber().getId().equals(barberId))
                     .toList();
@@ -140,8 +139,8 @@ public class BookingService {
     }
 
     @Transactional(readOnly = true)
-    public BookingResponse get(Long id, Authentication authentication) {
-        return BookingResponse.from(findVisible(id, authentication));
+    public BookingResponse get(Long id, CurrentUser actor) {
+        return BookingResponse.from(findVisible(id, actor));
     }
 
     /**
@@ -149,11 +148,11 @@ public class BookingService {
      * a borbély és a tulajdonos a kezdésig. A lemondott időpont azonnal újra foglalható.
      */
     @Transactional
-    public BookingResponse cancel(Long id, Authentication authentication) {
-        Booking booking = findVisible(id, authentication);
+    public BookingResponse cancel(Long id, CurrentUser actor) {
+        Booking booking = findVisible(id, actor);
         requireBooked(booking);
         Instant now = time.now();
-        if (isStaff(booking, authentication)) {
+        if (isStaff(booking, actor)) {
             if (!now.isBefore(booking.getStartAt())) {
                 throw new ConflictException("booking.alreadyStarted");
             }
@@ -166,20 +165,20 @@ public class BookingService {
 
     /** Lezárás: a vendég megjelent. Csak a borbély vagy a tulajdonos, a kezdés után. */
     @Transactional
-    public BookingResponse complete(Long id, Authentication authentication) {
-        return close(id, authentication, Booking::complete);
+    public BookingResponse complete(Long id, CurrentUser actor) {
+        return close(id, actor, Booking::complete);
     }
 
     /** Lezárás: a vendég nem jelent meg. Csak a borbély vagy a tulajdonos, a kezdés után. */
     @Transactional
-    public BookingResponse markNoShow(Long id, Authentication authentication) {
-        return close(id, authentication, Booking::markNoShow);
+    public BookingResponse markNoShow(Long id, CurrentUser actor) {
+        return close(id, actor, Booking::markNoShow);
     }
 
-    private BookingResponse close(Long id, Authentication authentication, Consumer<Booking> action) {
-        Booking booking = findVisible(id, authentication);
-        if (!isStaff(booking, authentication)) {
-            throw new AccessDeniedException("A foglalást csak a borbély vagy a tulajdonos zárhatja le.");
+    private BookingResponse close(Long id, CurrentUser actor, Consumer<Booking> action) {
+        Booking booking = findVisible(id, actor);
+        if (!isStaff(booking, actor)) {
+            throw new ForbiddenException("booking.closeNotAllowed");
         }
         requireBooked(booking);
         if (time.now().isBefore(booking.getStartAt())) {
@@ -193,11 +192,11 @@ public class BookingService {
      * A foglalás, ha a bejelentkezett felhasználó láthatja: a vendége, a borbélya vagy a tulajdonos.
      * Másnak 404, hogy a válaszból ne derüljön ki, létezik-e.
      */
-    private Booking findVisible(Long id, Authentication authentication) {
+    private Booking findVisible(Long id, CurrentUser actor) {
         Booking booking = bookings.findWithDetailsById(id)
                 .orElseThrow(() -> new NotFoundException("booking.notFound", id));
-        Long actorId = Authentications.userId(authentication);
-        boolean visible = isStaff(booking, authentication) || booking.getCustomer().getId().equals(actorId);
+        Long actorId = actor.id();
+        boolean visible = isStaff(booking, actor) || booking.getCustomer().getId().equals(actorId);
         if (!visible) {
             throw new NotFoundException("booking.notFound", id);
         }
@@ -205,9 +204,9 @@ public class BookingService {
     }
 
     /** A tulajdonos vagy a foglalás borbélya. */
-    private static boolean isStaff(Booking booking, Authentication authentication) {
-        return Authentications.isOwner(authentication)
-                || booking.getBarber().getUser().getId().equals(Authentications.userId(authentication));
+    private static boolean isStaff(Booking booking, CurrentUser actor) {
+        return actor.isOwner()
+                || booking.getBarber().getUser().getId().equals(actor.id());
     }
 
     private static void requireBooked(Booking booking) {
@@ -218,7 +217,7 @@ public class BookingService {
 
     private static Long requireActor(Long actorId) {
         if (actorId == null) {
-            throw new AccessDeniedException("Ismeretlen felhasználó.");
+            throw new ForbiddenException("auth.unknownUser");
         }
         return actorId;
     }

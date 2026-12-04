@@ -2,10 +2,10 @@ package hu.szakdolgozat.borbely.booking;
 
 import hu.szakdolgozat.borbely.booking.dto.BookingCreateRequest;
 import hu.szakdolgozat.borbely.booking.dto.BookingResponse;
+import hu.szakdolgozat.borbely.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -28,8 +28,8 @@ public class BookingController {
 
     @PostMapping
     public ResponseEntity<BookingResponse> create(@Valid @RequestBody BookingCreateRequest request,
-                                                  Authentication authentication) {
-        BookingResponse created = bookings.create(request, authentication);
+                                                  CurrentUser actor) {
+        BookingResponse created = bookings.create(request, actor);
         return ResponseEntity.created(URI.create("/api/bookings/" + created.id())).body(created);
     }
 
@@ -39,27 +39,27 @@ public class BookingController {
             @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(name = "barberId", required = false) Long barberId,
-            Authentication authentication) {
-        return bookings.list(from, to, barberId, authentication);
+            CurrentUser actor) {
+        return bookings.list(from, to, barberId, actor);
     }
 
     @GetMapping("/{id}")
-    public BookingResponse get(@PathVariable("id") Long id, Authentication authentication) {
-        return bookings.get(id, authentication);
+    public BookingResponse get(@PathVariable("id") Long id, CurrentUser actor) {
+        return bookings.get(id, actor);
     }
 
     @PostMapping("/{id}/cancel")
-    public BookingResponse cancel(@PathVariable("id") Long id, Authentication authentication) {
-        return bookings.cancel(id, authentication);
+    public BookingResponse cancel(@PathVariable("id") Long id, CurrentUser actor) {
+        return bookings.cancel(id, actor);
     }
 
     @PostMapping("/{id}/complete")
-    public BookingResponse complete(@PathVariable("id") Long id, Authentication authentication) {
-        return bookings.complete(id, authentication);
+    public BookingResponse complete(@PathVariable("id") Long id, CurrentUser actor) {
+        return bookings.complete(id, actor);
     }
 
     @PostMapping("/{id}/no-show")
-    public BookingResponse noShow(@PathVariable("id") Long id, Authentication authentication) {
-        return bookings.markNoShow(id, authentication);
+    public BookingResponse noShow(@PathVariable("id") Long id, CurrentUser actor) {
+        return bookings.markNoShow(id, actor);
     }
 }

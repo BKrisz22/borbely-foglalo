@@ -2,10 +2,10 @@ package hu.szakdolgozat.borbely.schedule;
 
 import hu.szakdolgozat.borbely.schedule.dto.TimeOffCreateRequest;
 import hu.szakdolgozat.borbely.schedule.dto.TimeOffResponse;
+import hu.szakdolgozat.borbely.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -31,23 +31,23 @@ public class TimeOffController {
             @PathVariable("barberId") Long barberId,
             @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            Authentication authentication) {
-        return timeOffs.list(barberId, from, to, authentication);
+            CurrentUser actor) {
+        return timeOffs.list(barberId, from, to, actor);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TimeOffResponse create(@PathVariable("barberId") Long barberId,
                                   @Valid @RequestBody TimeOffCreateRequest request,
-                                  Authentication authentication) {
-        return timeOffs.create(barberId, request, authentication);
+                                  CurrentUser actor) {
+        return timeOffs.create(barberId, request, actor);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable("barberId") Long barberId,
                        @PathVariable("id") Long id,
-                       Authentication authentication) {
-        timeOffs.delete(barberId, id, authentication);
+                       CurrentUser actor) {
+        timeOffs.delete(barberId, id, actor);
     }
 }

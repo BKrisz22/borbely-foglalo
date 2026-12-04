@@ -10,7 +10,7 @@ import hu.szakdolgozat.borbely.schedule.dto.AvailabilityResponse;
 import hu.szakdolgozat.borbely.schedule.dto.AvailabilitySlotRequest;
 import hu.szakdolgozat.borbely.schedule.dto.AvailabilityUpdateRequest;
 import hu.szakdolgozat.borbely.schedule.dto.CopyWeekRequest;
-import org.springframework.security.core.Authentication;
+import hu.szakdolgozat.borbely.security.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,8 +52,8 @@ public class AvailabilityService {
     }
 
     @Transactional(readOnly = true)
-    public List<AvailabilityResponse> list(Long barberId, LocalDate from, LocalDate to, Authentication authentication) {
-        access.requireManageable(barberId, authentication);
+    public List<AvailabilityResponse> list(Long barberId, LocalDate from, LocalDate to, CurrentUser actor) {
+        access.requireManageable(barberId, actor);
         ScheduleTime.requireValidRange(from, to);
         return toResponses(findBetween(barberId, from, to));
     }
@@ -61,8 +61,8 @@ public class AvailabilityService {
     /** Több sáv felvétele egy tranzakcióban: ha bármelyik hibás vagy ütközik, egyik sem kerül be. */
     @Transactional
     public List<AvailabilityResponse> create(Long barberId, List<AvailabilitySlotRequest> slots,
-                                             Authentication authentication) {
-        Barber barber = access.requireManageable(barberId, authentication);
+                                             CurrentUser actor) {
+        Barber barber = access.requireManageable(barberId, actor);
         return toResponses(createSlots(barber, slots));
     }
 
@@ -71,8 +71,8 @@ public class AvailabilityService {
      * érvényesek, mint az új sávoknál: ha a célhéten bármelyik ütközik, semmi sem másolódik át.
      */
     @Transactional
-    public List<AvailabilityResponse> copyWeek(Long barberId, CopyWeekRequest request, Authentication authentication) {
-        Barber barber = access.requireManageable(barberId, authentication);
+    public List<AvailabilityResponse> copyWeek(Long barberId, CopyWeekRequest request, CurrentUser actor) {
+        Barber barber = access.requireManageable(barberId, actor);
         LocalDate source = request.sourceWeekStart();
         LocalDate target = request.targetWeekStart();
         if (source.getDayOfWeek() != DayOfWeek.MONDAY || target.getDayOfWeek() != DayOfWeek.MONDAY) {
@@ -95,8 +95,8 @@ public class AvailabilityService {
     /** Egy sáv kezdésének és befejezésének módosítása; a foglalások nem eshetnek ki belőle. */
     @Transactional
     public AvailabilityResponse update(Long barberId, Long id, AvailabilityUpdateRequest request,
-                                       Authentication authentication) {
-        access.requireManageable(barberId, authentication);
+                                       CurrentUser actor) {
+        access.requireManageable(barberId, actor);
         Availability slot = find(barberId, id);
         requireNotPast(slot, "availability.pastNotEditable");
         requireValidTimes(request.startTime(), request.endTime());
@@ -123,8 +123,8 @@ public class AvailabilityService {
 
     /** Sáv törlése; csak akkor lehet, ha nem esik bele foglalás. */
     @Transactional
-    public void delete(Long barberId, Long id, Authentication authentication) {
-        access.requireManageable(barberId, authentication);
+    public void delete(Long barberId, Long id, CurrentUser actor) {
+        access.requireManageable(barberId, actor);
         Availability slot = find(barberId, id);
         requireNotPast(slot, "availability.pastNotDeletable");
         int count = bookingsIn(slot).size();
