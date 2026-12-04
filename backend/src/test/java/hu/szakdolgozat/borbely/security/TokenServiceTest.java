@@ -98,7 +98,7 @@ class TokenServiceTest {
     }
 
     private static AppUser user(long id, Role role) {
-        AppUser user = new AppUser("teszt@example.com", "nem-hasznalt-hash", "Teszt Elek", role);
+        AppUser user = new AppUser("teszt@example.com", "nem-hasznalt-hash", "Teszt Elek", role, Instant.EPOCH);
         ReflectionTestUtils.setField(user, "id", id);
         return user;
     }

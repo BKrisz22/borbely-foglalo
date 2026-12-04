@@ -32,15 +32,11 @@ public class ChatMessage {
     protected ChatMessage() {
     }
 
-    public ChatMessage(Booking booking, AppUser sender, String body) {
+    public ChatMessage(Booking booking, AppUser sender, String body, Instant sentAt) {
         this.booking = booking;
         this.sender = sender;
         this.body = body.trim();
-    }
-
-    @PrePersist
-    void onCreate() {
-        sentAt = Instant.now();
+        this.sentAt = sentAt;
     }
 
     public Long getId() {

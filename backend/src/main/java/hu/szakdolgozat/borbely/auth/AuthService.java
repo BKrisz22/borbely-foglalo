@@ -22,6 +22,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+
 /**
  * Regisztráció, belépés, a saját adatok lekérdezése és jelszócsere.
  * Belépéskor az e-mail-címet és a jelszót az {@link AuthenticationManager} ellenőrzi; hibás adatoknál
@@ -35,11 +37,13 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
     private final BarberRepository barbers;
+    private final Clock clock;
 
     public AuthService(AppUserRepository users, PasswordEncoder passwordEncoder,
                        AuthenticationManager authenticationManager, TokenService tokenService,
-                       BarberRepository barbers) {
+                       BarberRepository barbers, Clock clock) {
         this.users = users;
+        this.clock = clock;
         this.barbers = barbers;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
@@ -54,7 +58,7 @@ public class AuthService {
             throw new ConflictException("auth.emailTaken", email);
         }
         AppUser user = users.save(new AppUser(
-                email, passwordEncoder.encode(request.password()), request.fullName().trim(), Role.CUSTOMER));
+                email, passwordEncoder.encode(request.password()), request.fullName().trim(), Role.CUSTOMER, clock.instant()));
         return authResponse(user);
     }
 

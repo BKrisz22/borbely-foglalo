@@ -49,23 +49,19 @@ public class Invoice {
     protected Invoice() {
     }
 
-    public Invoice(Booking booking) {
+    public Invoice(Booking booking, Instant createdAt) {
         this.booking = booking;
         this.itemName = booking.getServiceOffering().getName();
         this.amountHuf = booking.getPriceHuf();
-    }
-
-    @PrePersist
-    void onCreate() {
-        createdAt = Instant.now();
+        this.createdAt = createdAt;
     }
 
     /** Sikeres kiállítás: eltárolja a számlázótól kapott számlaszámot és PDF-linket. */
-    public void markIssued(String externalNumber, String pdfUrl) {
+    public void markIssued(String externalNumber, String pdfUrl, Instant now) {
         this.status = InvoiceStatus.ISSUED;
         this.externalNumber = externalNumber;
         this.pdfUrl = pdfUrl;
-        this.issuedAt = Instant.now();
+        this.issuedAt = now;
         this.failureReason = null;
     }
 

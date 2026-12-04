@@ -62,24 +62,21 @@ public class Booking {
      * A befejezési időt és az árat a foglaláskor rögzíti a szolgáltatásból, így annak későbbi
      * módosítása nem írja át a meglévő foglalásokat.
      */
-    public Booking(Barber barber, AppUser customer, ServiceOffering serviceOffering, Instant startAt) {
+    public Booking(Barber barber, AppUser customer, ServiceOffering serviceOffering, Instant startAt,
+                   Instant createdAt) {
         this.barber = barber;
         this.customer = customer;
         this.serviceOffering = serviceOffering;
         this.startAt = startAt;
         this.endAt = startAt.plus(Duration.ofMinutes(serviceOffering.getDurationMinutes()));
         this.priceHuf = serviceOffering.getPriceHuf();
+        this.createdAt = createdAt;
     }
 
-    @PrePersist
-    void onCreate() {
-        createdAt = Instant.now();
-    }
-
-    public void cancel() {
+    public void cancel(Instant now) {
         requireBooked();
         status = BookingStatus.CANCELLED;
-        cancelledAt = Instant.now();
+        cancelledAt = now;
     }
 
     public void complete() {
@@ -92,8 +89,8 @@ public class Booking {
         status = BookingStatus.NO_SHOW;
     }
 
-    public void markReminderSent() {
-        reminderSentAt = Instant.now();
+    public void markReminderSent(Instant now) {
+        reminderSentAt = now;
     }
 
     /** Csak élő ({@code BOOKED}) foglalás állapota változtatható; a lezártaké már nem. */

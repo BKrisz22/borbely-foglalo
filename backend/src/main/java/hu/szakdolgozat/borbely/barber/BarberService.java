@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Collator;
+import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -41,13 +42,16 @@ public class BarberService {
     private final AppUserRepository users;
     private final ServiceOfferingRepository serviceOfferings;
     private final PasswordEncoder passwordEncoder;
+    private final Clock clock;
 
     public BarberService(BarberRepository barbers, AppUserRepository users,
-                         ServiceOfferingRepository serviceOfferings, PasswordEncoder passwordEncoder) {
+                         ServiceOfferingRepository serviceOfferings, PasswordEncoder passwordEncoder,
+                         Clock clock) {
         this.barbers = barbers;
         this.users = users;
         this.serviceOfferings = serviceOfferings;
         this.passwordEncoder = passwordEncoder;
+        this.clock = clock;
     }
 
     /**
@@ -96,7 +100,7 @@ public class BarberService {
 
         // A kezdőjelszót a tulajdonos adja meg; a borbélynak az első belépés után le kell cserélnie.
         AppUser newUser = new AppUser(email, passwordEncoder.encode(request.initialPassword()),
-                request.fullName().trim(), Role.BARBER);
+                request.fullName().trim(), Role.BARBER, clock.instant());
         newUser.setMustChangePassword(true);
         AppUser user = users.save(newUser);
 

@@ -95,7 +95,7 @@ public class BookingService {
         if (!slots.isBookableStart(barber, service, startAt, byCustomer)) {
             throw new ConflictException("booking.slotUnavailable");
         }
-        Booking booking = new Booking(barber, customer, service, startAt);
+        Booking booking = new Booking(barber, customer, service, startAt, time.now());
         if (bookings.existsActiveForCustomerOverlapping(customer.getId(), booking.getStartAt(), booking.getEndAt())) {
             throw new ConflictException(byCustomer ? "booking.customerOverlapSelf" : "booking.customerOverlapStaff");
         }
@@ -160,7 +160,7 @@ public class BookingService {
         } else if (now.isAfter(booking.getStartAt().minus(properties.cancelDeadline()))) {
             throw new ConflictException("booking.cancelDeadline", properties.cancelDeadline().toHours());
         }
-        booking.cancel();
+        booking.cancel(now);
         return BookingResponse.from(booking);
     }
 

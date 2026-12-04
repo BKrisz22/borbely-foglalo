@@ -49,11 +49,12 @@ public class AppUser {
     protected AppUser() {
     }
 
-    public AppUser(String email, String passwordHash, String fullName, Role role) {
+    public AppUser(String email, String passwordHash, String fullName, Role role, Instant createdAt) {
         this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
         this.fullName = fullName;
         this.role = role;
+        this.createdAt = createdAt;
     }
 
     /**
@@ -62,11 +63,6 @@ public class AppUser {
      */
     public static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
-    }
-
-    @PrePersist
-    void onCreate() {
-        createdAt = Instant.now();
     }
 
     public Long getId() {

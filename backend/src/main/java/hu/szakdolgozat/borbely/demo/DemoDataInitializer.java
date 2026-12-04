@@ -131,7 +131,7 @@ public class DemoDataInitializer implements ApplicationRunner {
     }
 
     private Barber barber(String email, String fullName, String bio, ServiceOffering... offered) {
-        AppUser user = users.save(new AppUser(email, passwordEncoder.encode(PASSWORD), fullName, Role.BARBER));
+        AppUser user = users.save(new AppUser(email, passwordEncoder.encode(PASSWORD), fullName, Role.BARBER, time.now()));
         Barber barber = new Barber(user, bio);
         for (ServiceOffering service : offered) {
             barber.addService(service);
@@ -140,7 +140,7 @@ public class DemoDataInitializer implements ApplicationRunner {
     }
 
     private AppUser customer(String email, String fullName) {
-        return users.save(new AppUser(email, passwordEncoder.encode(PASSWORD), fullName, Role.CUSTOMER));
+        return users.save(new AppUser(email, passwordEncoder.encode(PASSWORD), fullName, Role.CUSTOMER, time.now()));
     }
 
     private int open(Barber barber, LocalDate day, String start, String end) {
@@ -149,7 +149,8 @@ public class DemoDataInitializer implements ApplicationRunner {
     }
 
     private Booking book(Barber barber, AppUser customer, ServiceOffering service, LocalDate day, String start) {
-        return bookings.save(new Booking(barber, customer, service, time.toInstant(day, LocalTime.parse(start))));
+        return bookings.save(new Booking(barber, customer, service, time.toInstant(day, LocalTime.parse(start)),
+                time.now()));
     }
 
     private static LocalDate nextWeekday(LocalDate day) {

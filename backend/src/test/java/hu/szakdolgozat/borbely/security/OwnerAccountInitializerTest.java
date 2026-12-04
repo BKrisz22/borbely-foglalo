@@ -9,6 +9,8 @@ import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.Clock;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -79,6 +81,6 @@ class OwnerAccountInitializerTest {
     }
 
     private OwnerAccountInitializer initializer(String email, String password) {
-        return new OwnerAccountInitializer(new OwnerProperties(email, password), users, encoder);
+        return new OwnerAccountInitializer(new OwnerProperties(email, password), users, encoder, Clock.systemUTC());
     }
 }

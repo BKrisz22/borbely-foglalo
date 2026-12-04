@@ -66,7 +66,7 @@ class SlotServiceTest {
 
     @BeforeEach
     void prepare() {
-        barber = new Barber(new AppUser("kovacs.peter@example.com", "!", "Kovács Péter", Role.BARBER), null);
+        barber = new Barber(new AppUser("kovacs.peter@example.com", "!", "Kovács Péter", Role.BARBER, Instant.EPOCH), null);
         ReflectionTestUtils.setField(barber, "id", BARBER_ID);
         haircut = service(HAIRCUT, 30);
         beard = service(BEARD, 40);
@@ -171,7 +171,7 @@ class SlotServiceTest {
         LocalDate day = LocalDate.of(2026, 12, 7);
         open(day, "09:00", "11:00");
         // 40 perces foglalás 9:00-tól 9:40-ig: a 9:30-as slot is foglalt, a következő kezdés 9:45.
-        booked.add(new Booking(barber, customer(), beard, instant(day, "09:00")));
+        booked.add(new Booking(barber, customer(), beard, instant(day, "09:00"), Instant.EPOCH));
 
         List<SlotResponse> slots = at("2026-12-01T08:00").findSlots(BARBER_ID, HAIRCUT, day);
 
@@ -241,7 +241,7 @@ class SlotServiceTest {
     }
 
     private static AppUser customer() {
-        return new AppUser("vendeg@example.com", "!", "Teszt Vendég", Role.CUSTOMER);
+        return new AppUser("vendeg@example.com", "!", "Teszt Vendég", Role.CUSTOMER, Instant.EPOCH);
     }
 
     private static Instant instant(LocalDate day, String time) {
