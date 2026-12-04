@@ -81,6 +81,18 @@ class AuthApiTests {
     }
 
     @Test
+    void errorsComeInEnglishWhenTheClientAsksForIt() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .header("Accept-Language", "en")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerJson("vendeg@example.com", "csakbetuk")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Invalid data"))
+                .andExpect(jsonPath("$.errors.password")
+                        .value("The password must contain at least one letter and one digit."));
+    }
+
+    @Test
     void loginThenMeReturnsOwnData() throws Exception {
         register("vendeg@example.com", PASSWORD);
         String token = login("vendeg@example.com", PASSWORD);
@@ -120,6 +132,16 @@ class AuthApiTests {
         mockMvc.perform(post("/api/services").contentType(MediaType.APPLICATION_JSON).content(SERVICE_JSON))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.title").value("Bejelentkezés szükséges"));
+    }
+
+    @Test
+    void securityErrorsAlsoFollowTheRequestedLanguage() throws Exception {
+        mockMvc.perform(post("/api/services")
+                        .header("Accept-Language", "en")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SERVICE_JSON))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.title").value("Login required"));
     }
 
     @Test

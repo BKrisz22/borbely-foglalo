@@ -1,0 +1,149 @@
+{
+  "app": {
+    "name": "Borbély időpontfoglaló",
+    "brand": "Borbély"
+  },
+  "nav": {
+    "menu": "Menü",
+    "home": "Kezdőlap",
+    "booking": "Időpontfoglalás",
+    "myBookings": "Foglalásaim",
+    "calendar": "Naptár",
+    "staffBooking": "Foglalás felvétele",
+    "schedule": "Beosztás",
+    "profile": "Profilom",
+    "services": "Szolgáltatások",
+    "barbers": "Borbélyok",
+    "finance": "Pénzügyek",
+    "soon": "hamarosan"
+  },
+  "roles": {
+    "CUSTOMER": "Vendég",
+    "BARBER": "Borbély",
+    "OWNER": "Tulajdonos"
+  },
+  "titles": {
+    "home": "Kezdőlap",
+    "login": "Bejelentkezés",
+    "register": "Regisztráció",
+    "changePassword": "Jelszó módosítása",
+    "booking": "Időpontfoglalás",
+    "myBookings": "Foglalásaim",
+    "calendar": "Naptár",
+    "schedule": "Beosztás",
+    "profile": "Profilom",
+    "services": "Szolgáltatások",
+    "barbers": "Borbélyok",
+    "finance": "Pénzügyek",
+    "notFound": "Nem található"
+  },
+  "account": {
+    "login": "Belépés",
+    "register": "Regisztráció",
+    "changePassword": "Jelszó módosítása",
+    "logout": "Kijelentkezés",
+    "loggedOut": "Kijelentkeztél.",
+    "sessionExpired": "A munkameneted lejárt, jelentkezz be újra.",
+    "forbiddenPage": "Ehhez az oldalhoz nincs jogosultságod."
+  },
+  "errors": {
+    "unexpectedTitle": "Váratlan hiba",
+    "unexpected": "Váratlan hiba történt. Próbáld újra.",
+    "noConnectionTitle": "Nincs kapcsolat",
+    "noConnection": "A szerver nem érhető el. Ellenőrizd, hogy fut-e a backend.",
+    "noConnectionStatus": "A szerver nem érhető el. Ellenőrizd, hogy fut-e a backend. (HTTP {{status}})",
+    "serverTitle": "Szerverhiba",
+    "conflictTitle": "Ütközés",
+    "errorTitle": "Hiba",
+    "server": "Hiba történt a szerveren. Próbáld újra később.",
+    "badRequest": "Hibás kérés.",
+    "unauthorized": "Ehhez be kell jelentkezned.",
+    "forbidden": "Nincs jogosultságod ehhez a művelethez.",
+    "notFound": "A keresett adat nem található.",
+    "conflict": "A művelet ütközik a meglévő adatokkal.",
+    "other": "Váratlan hiba történt."
+  },
+  "form": {
+    "invalidValue": "Hibás érték.",
+    "email": "E-mail-cím",
+    "password": "Jelszó",
+    "emailRequired": "Add meg az e-mail-címed.",
+    "emailInvalid": "Érvénytelen e-mail-cím.",
+    "emailTooLong": "Az e-mail-cím legfeljebb 254 karakter lehet.",
+    "saving": "Mentés…"
+  },
+  "password": {
+    "required": "A jelszó megadása kötelező.",
+    "tooShort": "A jelszó legalább {{min}} karakter legyen.",
+    "tooLong": "A jelszó túl hosszú: legfeljebb {{max}} karakter lehet, ékezetes betűkkel kevesebb.",
+    "needsLetterAndDigit": "A jelszóban legyen legalább egy betű és egy számjegy.",
+    "hint": "Legalább {{min}} karakter, betűvel és számjeggyel.",
+    "mismatch": "A két jelszó nem egyezik.",
+    "show": "Jelszó megjelenítése",
+    "hide": "Jelszó elrejtése"
+  },
+  "login": {
+    "title": "Bejelentkezés",
+    "subtitle": "Lépj be a foglalásaidhoz vagy a naptáradhoz.",
+    "passwordRequired": "Add meg a jelszavad.",
+    "submit": "Belépés",
+    "submitting": "Belépés…",
+    "noAccount": "Még nincs fiókod?",
+    "registerLink": "Regisztrálj",
+    "demoAccounts": "Bemutató fiókok (csak fejlesztői módban):",
+    "demoCustomer": "Vendég (Vilma)",
+    "demoBarber": "Borbély (Péter)"
+  },
+  "register": {
+    "title": "Regisztráció",
+    "subtitle": "Vendégfiók létrehozása az időpontfoglaláshoz.",
+    "fullName": "Teljes név",
+    "nameRequired": "Add meg a neved.",
+    "nameTooLong": "A név legfeljebb 100 karakter lehet.",
+    "confirmPassword": "Jelszó még egyszer",
+    "confirmRequired": "Írd be újra a jelszót.",
+    "submit": "Regisztrálok",
+    "submitting": "Regisztráció…",
+    "haveAccount": "Már van fiókod?",
+    "loginLink": "Lépj be"
+  },
+  "changePassword": {
+    "title": "Jelszó módosítása",
+    "firstLogin": "Ez az első belépésed: a továbblépéshez adj meg saját jelszót.",
+    "current": "Jelenlegi jelszó",
+    "currentRequired": "Add meg a jelenlegi jelszavad.",
+    "new": "Új jelszó",
+    "confirm": "Új jelszó még egyszer",
+    "confirmRequired": "Írd be újra az új jelszót.",
+    "submit": "Jelszó módosítása",
+    "changed": "A jelszavad megváltozott."
+  },
+  "home": {
+    "heroTitle": "Foglalj időpontot pár kattintással",
+    "heroLead": "Válaszd ki a szolgáltatást és a borbélyt: csak a ténylegesen szabad időpontokat látod, 15 perces pontossággal.",
+    "openCalendar": "Naptár megnyitása",
+    "book": "Időpontot foglalok",
+    "services": "Szolgáltatások",
+    "minutes": "{{minutes}} perc",
+    "noServices": "Még nincs meghirdetett szolgáltatás.",
+    "barbers": "Borbélyaink",
+    "serviceCount": "{{count}} szolgáltatás",
+    "offeredServices": "Vállalt szolgáltatások",
+    "noBarbers": "Még nincs aktív borbély."
+  },
+  "comingSoon": {
+    "extra": "Ez a funkció a bemutató utáni bővítések része.",
+    "next": "Ez az oldal a következő fejlesztési lépésben készül el.",
+    "plansTitle": "Mit fog tudni?"
+  },
+  "finance": {
+    "planRevenue": "Bevétel borbélyonként és szolgáltatásonként, időszakra szűrve",
+    "planUtilization": "Kihasználtság és a meg nem jelent vendégek aránya",
+    "planInvoices": "E-számla kiállítása a lezárt foglalásokról (Számlázz.hu, teszt üzemmód)"
+  },
+  "notFound": {
+    "title": "Az oldal nem található",
+    "lead": "A keresett cím nem létezik, vagy elköltözött.",
+    "back": "Vissza a kezdőlapra"
+  }
+}

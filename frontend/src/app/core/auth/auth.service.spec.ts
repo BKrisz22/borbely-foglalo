@@ -141,7 +141,7 @@ describe('AuthService', () => {
 
     expect(auth.isLoggedIn()).toBe(false);
     expect(storage.getItem(SESSION_KEY)).toBeNull();
-    expect(notifier.info).toHaveBeenCalledWith('Kijelentkeztél.');
+    expect(notifier.info).toHaveBeenCalledWith({ key: 'account.loggedOut' });
   });
 
   it('jelszócsere után leveszi a kötelező jelszócsere jelzőjét', () => {
@@ -177,6 +177,6 @@ describe('AuthService', () => {
     auth.sessionExpired();
 
     expect(auth.isLoggedIn()).toBe(false);
-    expect(notifier.error).toHaveBeenCalledWith('A munkameneted lejárt, jelentkezz be újra.');
+    expect(notifier.error).toHaveBeenCalledWith({ key: 'account.sessionExpired' });
   });
 });

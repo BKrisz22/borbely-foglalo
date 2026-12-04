@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 /**
  * Helyőrző egy még el nem készült oldalhoz. Az adatai az útvonal data mezőjéből jönnek
@@ -8,11 +9,12 @@ import { MatIconModule } from '@angular/material/icon';
  */
 @Component({
   selector: 'app-coming-soon-page',
-  imports: [MatCardModule, MatIconModule],
+  imports: [MatCardModule, MatIconModule, TranslocoPipe],
   templateUrl: './coming-soon-page.html',
   styleUrl: './coming-soon-page.scss',
 })
 export class ComingSoonPage {
+  /** Fordítási kulcs, ahogy a többi szöveges adat is. */
   readonly heading = input('');
   readonly icon = input('construction');
   readonly plans = input<string[]>([]);

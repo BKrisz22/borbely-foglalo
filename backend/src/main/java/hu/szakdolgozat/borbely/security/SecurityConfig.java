@@ -3,6 +3,7 @@ package hu.szakdolgozat.borbely.security;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -16,6 +17,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.HandlerExceptionResolver;
+import org.springframework.web.servlet.LocaleResolver;
 
 import java.util.List;
 
@@ -29,13 +31,16 @@ public class SecurityConfig {
     private final JwtAuthenticationConverter jwtAuthenticationConverter;
     private final CorsProperties corsProperties;
     private final HandlerExceptionResolver resolver;
+    private final LocaleResolver localeResolver;
 
     public SecurityConfig(JwtAuthenticationConverter jwtAuthenticationConverter,
                           CorsProperties corsProperties,
-                          @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) {
+                          @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver,
+                          LocaleResolver localeResolver) {
         this.jwtAuthenticationConverter = jwtAuthenticationConverter;
         this.corsProperties = corsProperties;
         this.resolver = resolver;
+        this.localeResolver = localeResolver;
     }
 
     /**
@@ -98,6 +103,9 @@ public class SecurityConfig {
      * ProblemDetail-válaszként jönnek, mint az alkalmazás többi hibája.
      */
     private void delegate(HttpServletRequest request, HttpServletResponse response, Exception exception) {
+        // A szűrőláncban a nyelvet még nem a DispatcherServlet állította be, ezért itt is ugyanaz a
+        // LocaleResolver dönt: Accept-Language nélkül magyar, ahogy a többi hibánál.
+        LocaleContextHolder.setLocale(localeResolver.resolveLocale(request));
         resolver.resolveException(request, response, null, exception);
     }
 }

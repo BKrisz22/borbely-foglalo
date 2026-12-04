@@ -6,6 +6,7 @@ import { Shell } from './layout/shell';
 /**
  * Egy még el nem készült oldal: a helyén leírás áll arról, mit fog tudni. A bemutatón így
  * a menü már a végleges szerkezetet mutatja. Az extra = true a bemutató utáni bővítéseket jelöli.
+ * A title és a plans fordítási kulcsok.
  */
 function comingSoon(
   path: string,
@@ -32,24 +33,24 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        title: 'Kezdőlap',
+        title: 'titles.home',
         loadComponent: () => import('./features/home/home-page').then((m) => m.HomePage),
       },
       {
         path: 'belepes',
-        title: 'Bejelentkezés',
+        title: 'titles.login',
         canActivate: [guestGuard],
         loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
       },
       {
         path: 'regisztracio',
-        title: 'Regisztráció',
+        title: 'titles.register',
         canActivate: [guestGuard],
         loadComponent: () => import('./features/auth/register-page').then((m) => m.RegisterPage),
       },
       {
         path: 'jelszo',
-        title: 'Jelszó módosítása',
+        title: 'titles.changePassword',
         canActivate: [authGuard],
         loadComponent: () =>
           import('./features/auth/change-password-page').then((m) => m.ChangePasswordPage),
@@ -57,61 +58,57 @@ export const routes: Routes = [
       {
         // Belépés nélkül is végigjárható; a foglaláshoz a tölcsér végén kell belépni.
         path: 'foglalas',
-        title: 'Időpontfoglalás',
+        title: 'titles.booking',
         loadComponent: () => import('./features/booking/booking-page').then((m) => m.BookingPage),
       },
       {
         path: 'foglalasaim',
-        title: 'Foglalásaim',
+        title: 'titles.myBookings',
         canActivate: [roleGuard('CUSTOMER')],
         loadComponent: () =>
           import('./features/my-bookings/my-bookings-page').then((m) => m.MyBookingsPage),
       },
       {
         path: 'naptar',
-        title: 'Naptár',
+        title: 'titles.calendar',
         canActivate: [roleGuard('BARBER', 'OWNER')],
         loadComponent: () => import('./features/staff/calendar-page').then((m) => m.CalendarPage),
       },
       {
         path: 'beosztas',
-        title: 'Beosztás',
+        title: 'titles.schedule',
         canActivate: [roleGuard('BARBER', 'OWNER')],
         loadComponent: () => import('./features/staff/schedule-page').then((m) => m.SchedulePage),
       },
       {
         path: 'profil',
-        title: 'Profilom',
+        title: 'titles.profile',
         canActivate: [roleGuard('BARBER')],
         loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
       },
       {
         path: 'szolgaltatasok',
-        title: 'Szolgáltatások',
+        title: 'titles.services',
         canActivate: [roleGuard('OWNER')],
         loadComponent: () => import('./features/admin/services-page').then((m) => m.ServicesPage),
       },
       {
         path: 'borbelyok',
-        title: 'Borbélyok',
+        title: 'titles.barbers',
         canActivate: [roleGuard('OWNER')],
         loadComponent: () => import('./features/admin/barbers-page').then((m) => m.BarbersPage),
       },
       comingSoon(
         'penzugyek',
-        'Pénzügyek',
+        'titles.finance',
         'payments',
-        [
-          'Bevétel borbélyonként és szolgáltatásonként, időszakra szűrve',
-          'Kihasználtság és a meg nem jelent vendégek aránya',
-          'E-számla kiállítása a lezárt foglalásokról (Számlázz.hu, teszt üzemmód)',
-        ],
+        ['finance.planRevenue', 'finance.planUtilization', 'finance.planInvoices'],
         [roleGuard('OWNER')],
         true,
       ),
       {
         path: '**',
-        title: 'Nem található',
+        title: 'titles.notFound',
         loadComponent: () =>
           import('./features/not-found/not-found-page').then((m) => m.NotFoundPage),
       },

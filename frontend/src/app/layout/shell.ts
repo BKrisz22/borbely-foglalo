@@ -9,15 +9,17 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { map } from 'rxjs';
 
 import { AuthService } from '../core/auth/auth.service';
-import { ROLE_LABELS, navItemsFor } from './nav-items';
+import { LanguageSwitch } from '../core/i18n/language-switch';
+import { navItemsFor, roleLabel } from './nav-items';
 
 /** Kis képernyőn a menü fiókként nyílik, nagy képernyőn állandóan látszik. */
 const HANDSET_QUERY = '(max-width: 959.98px)';
 
-/** Az alkalmazás kerete: felső sáv a felhasználói menüvel, oldalsó menü szerepkör szerint. */
+/** Az alkalmazás kerete: felső sáv a nyelvváltóval és a felhasználói menüvel, oldalsó menü szerepkör szerint. */
 @Component({
   selector: 'app-shell',
   imports: [
@@ -31,6 +33,8 @@ const HANDSET_QUERY = '(max-width: 959.98px)';
     MatListModule,
     MatMenuModule,
     MatDividerModule,
+    TranslocoPipe,
+    LanguageSwitch,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -42,7 +46,7 @@ export class Shell {
   protected readonly navItems = computed(() => navItemsFor(this.auth.role()));
   protected readonly roleLabel = computed(() => {
     const role = this.auth.role();
-    return role ? ROLE_LABELS[role] : '';
+    return role ? roleLabel(role) : '';
   });
   protected readonly isHandset = toSignal(
     inject(BreakpointObserver)

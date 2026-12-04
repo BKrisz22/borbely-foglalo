@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,6 +6,8 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoCurrencyPipe } from '@jsverse/transloco-locale';
 import { forkJoin } from 'rxjs';
 
 import { BarberPublic, ServiceOffering } from '../../core/api/api.models';
@@ -19,8 +20,9 @@ import { initials } from '../../core/ui/initials';
 @Component({
   selector: 'app-home-page',
   imports: [
-    CurrencyPipe,
     RouterLink,
+    TranslocoPipe,
+    TranslocoCurrencyPipe,
     MatButtonModule,
     MatCardModule,
     MatChipsModule,

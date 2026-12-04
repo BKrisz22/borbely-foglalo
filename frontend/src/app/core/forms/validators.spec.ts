@@ -9,28 +9,24 @@ describe('passwordProblem', () => {
   });
 
   it('kötelező', () => {
-    expect(passwordProblem('')).toBe('A jelszó megadása kötelező.');
-    expect(passwordProblem('   ')).toBe('A jelszó megadása kötelező.');
-    expect(passwordProblem(null)).toBe('A jelszó megadása kötelező.');
+    expect(passwordProblem('')).toEqual({ key: 'password.required' });
+    expect(passwordProblem('   ')).toEqual({ key: 'password.required' });
+    expect(passwordProblem(null)).toEqual({ key: 'password.required' });
   });
 
   it('legalább 8 karakter', () => {
-    expect(passwordProblem('abc123')).toBe('A jelszó legalább 8 karakter legyen.');
+    expect(passwordProblem('abc123')).toEqual({ key: 'password.tooShort', params: { min: 8 } });
   });
 
   it('betű és számjegy is kell', () => {
-    expect(passwordProblem('abcdefgh')).toBe(
-      'A jelszóban legyen legalább egy betű és egy számjegy.',
-    );
-    expect(passwordProblem('12345678')).toBe(
-      'A jelszóban legyen legalább egy betű és egy számjegy.',
-    );
+    expect(passwordProblem('abcdefgh')).toEqual({ key: 'password.needsLetterAndDigit' });
+    expect(passwordProblem('12345678')).toEqual({ key: 'password.needsLetterAndDigit' });
   });
 
   it('legfeljebb 64 karakter és 72 bájt (a BCrypt korlátja)', () => {
-    expect(passwordProblem('a1'.repeat(33))).toContain('túl hosszú');
+    expect(passwordProblem('a1'.repeat(33))?.key).toBe('password.tooLong');
     // 41 karakter, de az „ő” UTF-8-ban 2 bájt: 40 × 2 + 1 = 81 bájt.
-    expect(passwordProblem('ő'.repeat(40) + '1')).toContain('túl hosszú');
+    expect(passwordProblem('ő'.repeat(40) + '1')?.key).toBe('password.tooLong');
   });
 });
 

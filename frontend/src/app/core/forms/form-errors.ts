@@ -1,12 +1,16 @@
 import { AbstractControl } from '@angular/forms';
+import { translate } from '@jsverse/transloco';
+
+import { Message, isTranslatable } from '../i18n/message';
 
 /**
- * Egy mező első hibájának szövege. Ha a hibakulcshoz van saját üzenet, azt adja vissza;
- * ha a hiba értéke szöveg (saját validátorok, szerver), azt; különben egy általános üzenetet.
+ * Egy mező első hibájának szövege az aktuális nyelven. Ha a hibakulcshoz van saját üzenet, azt
+ * adja vissza; ha a hiba értéke üzenet (saját validátorok, szerver), azt; különben egy általános
+ * üzenetet. A sablon minden változásérzékeléskor újra meghívja, így nyelvváltáskor is friss.
  */
 export function errorMessage(
   control: AbstractControl,
-  messages: Readonly<Record<string, string>> = {},
+  messages: Readonly<Record<string, Message>> = {},
 ): string {
   const errors = control.errors;
   if (!errors) {
@@ -15,14 +19,18 @@ export function errorMessage(
   for (const key of Object.keys(errors)) {
     const custom = messages[key];
     if (custom) {
-      return custom;
+      return text(custom);
     }
     const value: unknown = errors[key];
-    if (typeof value === 'string') {
-      return value;
+    if (typeof value === 'string' || isTranslatable(value)) {
+      return text(value);
     }
   }
-  return 'Hibás érték.';
+  return translate('form.invalidValue');
+}
+
+function text(message: Message): string {
+  return typeof message === 'string' ? message : translate(message.key, message.params);
 }
 
 /**

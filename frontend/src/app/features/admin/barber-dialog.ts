@@ -21,6 +21,7 @@ import { BarberApi } from '../../core/api/barber-api';
 import { applyFieldErrors, errorMessage } from '../../core/forms/form-errors';
 import { PASSWORD_HINT, strongPassword } from '../../core/forms/validators';
 import { toProblem } from '../../core/http/problem';
+import { MessagePipe } from '../../core/i18n/message.pipe';
 import { leadTimeLabel, leadTimeOptions } from '../../core/time/lead-time';
 import { generateInitialPassword } from './initial-password';
 
@@ -52,6 +53,7 @@ const EMAIL_MAX = 254;
     MatInputModule,
     MatSelectModule,
     MatTooltipModule,
+    MessagePipe,
   ],
   templateUrl: './barber-dialog.html',
   styles: `

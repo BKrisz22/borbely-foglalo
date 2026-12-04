@@ -1,8 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { translate } from '@jsverse/transloco';
 
 /**
  * Egy sikertelen kérés emberi nyelvű leírása. A backend hibái RFC 9457 ProblemDetail
  * formátumúak (GlobalExceptionHandler): title, detail, érvénytelen mezőknél errors: { mező: üzenet }.
+ * A szerver szövegei már a kérés nyelvén jönnek (Accept-Language); a saját tartalék szövegek
+ * az aktuális nyelven, a hiba pillanatában fordítódnak.
  */
 export interface Problem {
   /** HTTP-státusz; 0 = nincs kapcsolat, -1 = nem HTTP-hiba. */
@@ -14,21 +17,23 @@ export interface Problem {
   fieldErrors: Record<string, string>;
 }
 
-const NO_CONNECTION = 'A szerver nem érhető el. Ellenőrizd, hogy fut-e a backend.';
-
 export function toProblem(error: unknown): Problem {
   if (!(error instanceof HttpErrorResponse)) {
-    return problem(-1, 'Váratlan hiba', 'Váratlan hiba történt. Próbáld újra.');
+    return problem(-1, translate('errors.unexpectedTitle'), translate('errors.unexpected'));
   }
   if (error.status === 0) {
-    return problem(0, 'Nincs kapcsolat', NO_CONNECTION);
+    return problem(0, translate('errors.noConnectionTitle'), translate('errors.noConnection'));
   }
   const body: unknown = error.error;
   const title = readString(body, 'title');
   const detail = readString(body, 'detail');
   // A fejlesztői proxy üres törzsű 5xx-et ad, ha a backend nem fut.
   if (error.status >= 500 && !title && !detail) {
-    return problem(error.status, 'Szerverhiba', `${NO_CONNECTION} (HTTP ${error.status})`);
+    return problem(
+      error.status,
+      translate('errors.serverTitle'),
+      translate('errors.noConnectionStatus', { status: error.status }),
+    );
   }
   return {
     status: error.status,
@@ -66,27 +71,23 @@ function readFieldErrors(body: unknown): Record<string, string> {
 
 function defaultTitle(status: number): string {
   if (status >= 500) {
-    return 'Szerverhiba';
+    return translate('errors.serverTitle');
   }
-  return status === 409 ? 'Ütközés' : 'Hiba';
+  return translate(status === 409 ? 'errors.conflictTitle' : 'errors.errorTitle');
 }
+
+/** A státusz szerinti alapüzenet, ha a válasznak nincs törzse. */
+const DEFAULT_MESSAGES: Readonly<Record<number, string>> = {
+  400: 'errors.badRequest',
+  401: 'errors.unauthorized',
+  403: 'errors.forbidden',
+  404: 'errors.notFound',
+  409: 'errors.conflict',
+};
 
 function defaultMessage(status: number): string {
   if (status >= 500) {
-    return 'Hiba történt a szerveren. Próbáld újra később.';
+    return translate('errors.server');
   }
-  switch (status) {
-    case 400:
-      return 'Hibás kérés.';
-    case 401:
-      return 'Ehhez be kell jelentkezned.';
-    case 403:
-      return 'Nincs jogosultságod ehhez a művelethez.';
-    case 404:
-      return 'A keresett adat nem található.';
-    case 409:
-      return 'A művelet ütközik a meglévő adatokkal.';
-    default:
-      return 'Váratlan hiba történt.';
-  }
+  return translate(DEFAULT_MESSAGES[status] ?? 'errors.other');
 }

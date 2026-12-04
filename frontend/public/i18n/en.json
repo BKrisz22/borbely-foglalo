@@ -1,0 +1,149 @@
+{
+  "app": {
+    "name": "Barber booking",
+    "brand": "Barber"
+  },
+  "nav": {
+    "menu": "Menu",
+    "home": "Home",
+    "booking": "Book an appointment",
+    "myBookings": "My bookings",
+    "calendar": "Calendar",
+    "staffBooking": "Add a booking",
+    "schedule": "Schedule",
+    "profile": "My profile",
+    "services": "Services",
+    "barbers": "Barbers",
+    "finance": "Finance",
+    "soon": "soon"
+  },
+  "roles": {
+    "CUSTOMER": "Customer",
+    "BARBER": "Barber",
+    "OWNER": "Owner"
+  },
+  "titles": {
+    "home": "Home",
+    "login": "Log in",
+    "register": "Sign up",
+    "changePassword": "Change password",
+    "booking": "Book an appointment",
+    "myBookings": "My bookings",
+    "calendar": "Calendar",
+    "schedule": "Schedule",
+    "profile": "My profile",
+    "services": "Services",
+    "barbers": "Barbers",
+    "finance": "Finance",
+    "notFound": "Not found"
+  },
+  "account": {
+    "login": "Log in",
+    "register": "Sign up",
+    "changePassword": "Change password",
+    "logout": "Log out",
+    "loggedOut": "You have logged out.",
+    "sessionExpired": "Your session has expired, please log in again.",
+    "forbiddenPage": "You are not allowed to open this page."
+  },
+  "errors": {
+    "unexpectedTitle": "Unexpected error",
+    "unexpected": "Something went wrong. Please try again.",
+    "noConnectionTitle": "No connection",
+    "noConnection": "The server cannot be reached. Check that the backend is running.",
+    "noConnectionStatus": "The server cannot be reached. Check that the backend is running. (HTTP {{status}})",
+    "serverTitle": "Server error",
+    "conflictTitle": "Conflict",
+    "errorTitle": "Error",
+    "server": "Something went wrong on the server. Please try again later.",
+    "badRequest": "Bad request.",
+    "unauthorized": "You need to log in to do this.",
+    "forbidden": "You are not allowed to do this.",
+    "notFound": "The requested data was not found.",
+    "conflict": "The operation conflicts with existing data.",
+    "other": "Something went wrong."
+  },
+  "form": {
+    "invalidValue": "Invalid value.",
+    "email": "Email address",
+    "password": "Password",
+    "emailRequired": "Enter your email address.",
+    "emailInvalid": "Invalid email address.",
+    "emailTooLong": "The email address can be at most 254 characters long.",
+    "saving": "Saving…"
+  },
+  "password": {
+    "required": "The password is required.",
+    "tooShort": "The password must be at least {{min}} characters long.",
+    "tooLong": "The password is too long: at most {{max}} characters, fewer with accented letters.",
+    "needsLetterAndDigit": "The password must contain at least one letter and one digit.",
+    "hint": "At least {{min}} characters, with a letter and a digit.",
+    "mismatch": "The two passwords do not match.",
+    "show": "Show password",
+    "hide": "Hide password"
+  },
+  "login": {
+    "title": "Log in",
+    "subtitle": "Log in to see your bookings or your calendar.",
+    "passwordRequired": "Enter your password.",
+    "submit": "Log in",
+    "submitting": "Logging in…",
+    "noAccount": "No account yet?",
+    "registerLink": "Sign up",
+    "demoAccounts": "Demo accounts (development mode only):",
+    "demoCustomer": "Customer (Vilma)",
+    "demoBarber": "Barber (Péter)"
+  },
+  "register": {
+    "title": "Sign up",
+    "subtitle": "Create a customer account to book appointments.",
+    "fullName": "Full name",
+    "nameRequired": "Enter your name.",
+    "nameTooLong": "The name can be at most 100 characters long.",
+    "confirmPassword": "Password again",
+    "confirmRequired": "Enter the password again.",
+    "submit": "Sign up",
+    "submitting": "Signing up…",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Log in"
+  },
+  "changePassword": {
+    "title": "Change password",
+    "firstLogin": "This is your first login: set your own password to continue.",
+    "current": "Current password",
+    "currentRequired": "Enter your current password.",
+    "new": "New password",
+    "confirm": "New password again",
+    "confirmRequired": "Enter the new password again.",
+    "submit": "Change password",
+    "changed": "Your password has been changed."
+  },
+  "home": {
+    "heroTitle": "Book an appointment in a few clicks",
+    "heroLead": "Choose a service and a barber: you only see times that are really free, to the quarter hour.",
+    "openCalendar": "Open the calendar",
+    "book": "Book an appointment",
+    "services": "Services",
+    "minutes": "{{minutes}} min",
+    "noServices": "No services are offered yet.",
+    "barbers": "Our barbers",
+    "serviceCount": "{{count}} services",
+    "offeredServices": "Services offered",
+    "noBarbers": "No active barbers yet."
+  },
+  "comingSoon": {
+    "extra": "This feature is part of the extensions after the demo.",
+    "next": "This page will be built in the next development step.",
+    "plansTitle": "What will it do?"
+  },
+  "finance": {
+    "planRevenue": "Revenue by barber and by service, filtered by period",
+    "planUtilization": "Utilisation and the share of no-show customers",
+    "planInvoices": "E-invoices for closed bookings (Számlázz.hu, test mode)"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "lead": "The address does not exist, or it has moved.",
+    "back": "Back to the home page"
+  }
+}

@@ -7,12 +7,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { afterLoginUrl } from '../../core/auth/return-url';
 import { applyFieldErrors, errorMessage } from '../../core/forms/form-errors';
 import { PASSWORD_HINT, sameAs, strongPassword } from '../../core/forms/validators';
 import { toProblem } from '../../core/http/problem';
+import { msg } from '../../core/i18n/message';
+import { MessagePipe } from '../../core/i18n/message.pipe';
 
 /** Vendégregisztráció; sikeres regisztráció után a felhasználó már be is van lépve. */
 @Component({
@@ -25,6 +28,8 @@ import { toProblem } from '../../core/http/problem';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    TranslocoPipe,
+    MessagePipe,
   ],
   templateUrl: './register-page.html',
   styleUrl: './auth-page.scss',
@@ -39,16 +44,16 @@ export class RegisterPage {
     fullName: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
     password: ['', strongPassword],
-    confirmPassword: ['', [Validators.required, sameAs('password', 'A két jelszó nem egyezik.')]],
+    confirmPassword: ['', [Validators.required, sameAs('password', msg('password.mismatch'))]],
   });
   protected readonly messages = {
-    fullName: { required: 'Add meg a neved.', maxlength: 'A név legfeljebb 100 karakter lehet.' },
+    fullName: { required: msg('register.nameRequired'), maxlength: msg('register.nameTooLong') },
     email: {
-      required: 'Add meg az e-mail-címed.',
-      email: 'Érvénytelen e-mail-cím.',
-      maxlength: 'Az e-mail-cím legfeljebb 254 karakter lehet.',
+      required: msg('form.emailRequired'),
+      email: msg('form.emailInvalid'),
+      maxlength: msg('form.emailTooLong'),
     },
-    confirmPassword: { required: 'Írd be újra a jelszót.' },
+    confirmPassword: { required: msg('register.confirmRequired') },
   };
   protected readonly passwordHint = PASSWORD_HINT;
   protected readonly errorMessage = errorMessage;

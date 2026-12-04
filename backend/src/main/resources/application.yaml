@@ -3,6 +3,9 @@ spring:
     name: borbely
   messages:
     fallback-to-system-locale: false
+  web:
+    # Accept-Language fejléc nélkül magyarul válaszol; "Accept-Language: en" esetén a messages_en.properties-ből.
+    locale: hu
   config:
     import: optional:file:../.env[.properties]
   datasource:

@@ -40,7 +40,8 @@
           <mat-icon>autorenew</mat-icon>
         </button>
         <mat-hint
-          >Add át a borbélynak; az első belépéskor le kell cserélnie. {{ passwordHint }}</mat-hint
+          >Add át a borbélynak; az első belépéskor le kell cserélnie.
+          {{ passwordHint | message }}</mat-hint
         >
         <mat-error>{{ errorMessage(form.controls.initialPassword) }}</mat-error>
       </mat-form-field>

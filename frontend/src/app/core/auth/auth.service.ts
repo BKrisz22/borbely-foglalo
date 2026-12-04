@@ -11,6 +11,7 @@ import {
   User,
 } from '../api/api.models';
 import { AuthApi } from '../api/auth-api';
+import { msg } from '../i18n/message';
 import { Notifier } from '../ui/notifier';
 import { isSafeReturnUrl } from './return-url';
 import { Session, isExpired } from './session';
@@ -85,7 +86,7 @@ export class AuthService {
 
   logout(): void {
     this.clear();
-    this.notifier.info('Kijelentkeztél.');
+    this.notifier.info(msg('account.loggedOut'));
     void this.router.navigateByUrl('/');
   }
 
@@ -95,7 +96,7 @@ export class AuthService {
       return;
     }
     this.clear();
-    this.notifier.error('A munkameneted lejárt, jelentkezz be újra.');
+    this.notifier.error(msg('account.sessionExpired'));
     const current = this.router.url;
     void this.router.navigate(['/belepes'], {
       queryParams: isSafeReturnUrl(current) ? { returnUrl: current } : {},

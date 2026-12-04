@@ -17,10 +17,12 @@ import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angula
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
+import { acceptLanguageInterceptor, provideI18n } from './core/i18n/i18n.providers';
 import { AppTitleStrategy } from './core/ui/app-title-strategy';
-import { provideHuDateAdapter } from './core/ui/hu-date-adapter';
+import { provideDateAdapter } from './core/ui/date-adapter';
 
-// Magyar dátum-, szám- és pénznemformátum (például „6 500 Ft”, „2026. december 1.”).
+// Magyar formátum az Angular saját pipe-jaihoz (DatePipe, CurrencyPipe), amíg minden oldal át nem
+// áll a nyelvváltást követő Transloco Locale pipe-okra.
 registerLocaleData(localeHu);
 
 const formFieldDefaults: MatFormFieldDefaultOptions = { appearance: 'outline' };
@@ -30,12 +32,13 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // withComponentInputBinding: az útvonal paraméterei, a query és a data a komponens inputjaiba kerül.
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor, acceptLanguageInterceptor])),
+    ...provideI18n(),
     { provide: LOCALE_ID, useValue: 'hu' },
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: formFieldDefaults },
-    // A Material naptár (foglalási tölcsér, később a beosztás) magyarul, hétfői hétkezdettel.
-    ...provideHuDateAdapter(),
+    // A Material naptár hétfői hétkezdettel; a nyelvét a LanguageService állítja.
+    ...provideDateAdapter(),
     provideAppInitializer(() => inject(AuthService).syncUser()),
   ],
 };

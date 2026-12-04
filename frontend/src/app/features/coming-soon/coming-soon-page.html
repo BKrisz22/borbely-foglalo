@@ -4,22 +4,18 @@
       <div class="head">
         <mat-icon class="head-icon" aria-hidden="true">{{ icon() }}</mat-icon>
         <div>
-          <h1 class="page-title">{{ heading() }}</h1>
+          <h1 class="page-title">{{ heading() | transloco }}</h1>
           <p class="muted">
-            @if (extra()) {
-              Ez a funkció a bemutató utáni bővítések része.
-            } @else {
-              Ez az oldal a következő fejlesztési lépésben készül el.
-            }
+            {{ (extra() ? 'comingSoon.extra' : 'comingSoon.next') | transloco }}
           </p>
         </div>
       </div>
 
       @if (plans().length > 0) {
-        <h2 class="plans-title">Mit fog tudni?</h2>
+        <h2 class="plans-title">{{ 'comingSoon.plansTitle' | transloco }}</h2>
         <ul class="plans">
           @for (plan of plans(); track plan) {
-            <li>{{ plan }}</li>
+            <li>{{ plan | transloco }}</li>
           }
         </ul>
       }

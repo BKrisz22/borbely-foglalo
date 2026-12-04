@@ -1,8 +1,17 @@
+import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { TranslocoService } from '@jsverse/transloco';
 
+import { msg } from '../i18n/message';
+import { translocoTesting } from '../i18n/transloco-testing';
 import { applyFieldErrors, errorMessage } from './form-errors';
 
 describe('errorMessage', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [translocoTesting()] });
+    TestBed.inject(TranslocoService);
+  });
+
   it('hiba nélkül üres', () => {
     expect(errorMessage(new FormControl('x'))).toBe('');
   });
@@ -20,6 +29,15 @@ describe('errorMessage', () => {
 
   it('különben általános üzenetet ad', () => {
     expect(errorMessage(new FormControl('', Validators.required))).toBe('Hibás érték.');
+  });
+
+  it('a fordítási kulcsot az aktuális nyelven adja', () => {
+    const control = new FormControl('');
+    control.setErrors({ password: msg('password.tooShort', { min: 8 }) });
+    expect(errorMessage(control)).toBe('A jelszó legalább 8 karakter legyen.');
+
+    TestBed.inject(TranslocoService).setActiveLang('en');
+    expect(errorMessage(control)).toBe('The password must be at least 8 characters long.');
   });
 });
 

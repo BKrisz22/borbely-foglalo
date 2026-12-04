@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router, UrlTree } from '@angular/router';
 
 import { Role } from '../api/api.models';
+import { msg } from '../i18n/message';
 import { Notifier } from '../ui/notifier';
 import { AuthService } from './auth.service';
 
@@ -35,7 +36,7 @@ function checkAccess(url: string, roles: readonly Role[] | null): boolean | UrlT
     return router.createUrlTree(['/jelszo']);
   }
   if (roles && !roles.includes(user.role)) {
-    inject(Notifier).error('Ehhez az oldalhoz nincs jogosultságod.');
+    inject(Notifier).error(msg('account.forbiddenPage'));
     return router.parseUrl(auth.homeUrl());
   }
   return true;

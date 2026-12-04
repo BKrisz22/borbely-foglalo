@@ -7,11 +7,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { applyFieldErrors, errorMessage } from '../../core/forms/form-errors';
 import { PASSWORD_HINT, sameAs, strongPassword } from '../../core/forms/validators';
 import { toProblem } from '../../core/http/problem';
+import { msg } from '../../core/i18n/message';
+import { MessagePipe } from '../../core/i18n/message.pipe';
 import { Notifier } from '../../core/ui/notifier';
 
 /**
@@ -27,6 +30,8 @@ import { Notifier } from '../../core/ui/notifier';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    TranslocoPipe,
+    MessagePipe,
   ],
   templateUrl: './change-password-page.html',
   styleUrl: './auth-page.scss',
@@ -40,14 +45,11 @@ export class ChangePasswordPage {
   protected readonly form = inject(NonNullableFormBuilder).group({
     currentPassword: ['', Validators.required],
     newPassword: ['', strongPassword],
-    confirmPassword: [
-      '',
-      [Validators.required, sameAs('newPassword', 'A két jelszó nem egyezik.')],
-    ],
+    confirmPassword: ['', [Validators.required, sameAs('newPassword', msg('password.mismatch'))]],
   });
   protected readonly messages = {
-    currentPassword: { required: 'Add meg a jelenlegi jelszavad.' },
-    confirmPassword: { required: 'Írd be újra az új jelszót.' },
+    currentPassword: { required: msg('changePassword.currentRequired') },
+    confirmPassword: { required: msg('changePassword.confirmRequired') },
   };
   protected readonly passwordHint = PASSWORD_HINT;
   protected readonly errorMessage = errorMessage;
@@ -72,7 +74,7 @@ export class ChangePasswordPage {
     this.error.set(null);
     this.auth.changePassword({ currentPassword, newPassword }).subscribe({
       next: () => {
-        this.notifier.info('A jelszavad megváltozott.');
+        this.notifier.info(msg('changePassword.changed'));
         void this.router
           .navigateByUrl(this.auth.homeUrl())
           .finally(() => this.submitting.set(false));

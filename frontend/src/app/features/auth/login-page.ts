@@ -6,13 +6,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { afterLoginUrl } from '../../core/auth/return-url';
 import { errorMessage } from '../../core/forms/form-errors';
 import { toProblem } from '../../core/http/problem';
+import { msg } from '../../core/i18n/message';
 
 interface DemoAccount {
+  /** Fordítási kulcs. */
   label: string;
   email: string;
   password: string;
@@ -23,8 +26,8 @@ interface DemoAccount {
  * módban (ng serve) jelennek meg, egy kattintással kitöltik az űrlapot.
  */
 const DEMO_ACCOUNTS: readonly DemoAccount[] = [
-  { label: 'Vendég (Vilma)', email: 'vilma@example.com', password: 'Demo1234' },
-  { label: 'Borbély (Péter)', email: 'kovacs.peter@example.com', password: 'Demo1234' },
+  { label: 'login.demoCustomer', email: 'vilma@example.com', password: 'Demo1234' },
+  { label: 'login.demoBarber', email: 'kovacs.peter@example.com', password: 'Demo1234' },
 ];
 
 @Component({
@@ -37,6 +40,7 @@ const DEMO_ACCOUNTS: readonly DemoAccount[] = [
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    TranslocoPipe,
   ],
   templateUrl: './login-page.html',
   styleUrl: './auth-page.scss',
@@ -53,8 +57,8 @@ export class LoginPage {
     password: ['', Validators.required],
   });
   protected readonly messages = {
-    email: { required: 'Add meg az e-mail-címed.', email: 'Érvénytelen e-mail-cím.' },
-    password: { required: 'Add meg a jelszavad.' },
+    email: { required: msg('form.emailRequired'), email: msg('form.emailInvalid') },
+    password: { required: msg('login.passwordRequired') },
   };
   protected readonly errorMessage = errorMessage;
   protected readonly submitting = signal(false);

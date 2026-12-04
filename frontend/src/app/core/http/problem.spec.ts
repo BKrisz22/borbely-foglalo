@@ -1,8 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
 
+import { translocoTesting } from '../i18n/transloco-testing';
 import { toProblem } from './problem';
 
 describe('toProblem', () => {
+  beforeEach(() => {
+    // A saját tartalék szövegek az aktuális nyelven fordítódnak (alapból magyarul).
+    TestBed.configureTestingModule({ imports: [translocoTesting()] });
+    TestBed.inject(TranslocoService);
+  });
+
   it('a ProblemDetail detail mezőjét adja üzenetnek', () => {
     const error = new HttpErrorResponse({
       status: 409,
@@ -57,5 +66,12 @@ describe('toProblem', () => {
 
   it('nem HTTP-hibánál általános üzenetet ad', () => {
     expect(toProblem(new Error('valami')).status).toBe(-1);
+  });
+
+  it('angolra váltva a saját szövegei is angolul jönnek', () => {
+    TestBed.inject(TranslocoService).setActiveLang('en');
+    expect(toProblem(new HttpErrorResponse({ status: 404 })).message).toBe(
+      'The requested data was not found.',
+    );
   });
 });
