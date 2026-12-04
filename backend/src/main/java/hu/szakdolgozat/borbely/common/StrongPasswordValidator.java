@@ -2,6 +2,7 @@ package hu.szakdolgozat.borbely.common;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorContext;
 
 import java.nio.charset.StandardCharsets;
 
@@ -22,25 +23,32 @@ public class StrongPasswordValidator implements ConstraintValidator<StrongPasswo
             return true;
         }
         context.disableDefaultConstraintViolation();
-        context.buildConstraintViolationWithTemplate(problem).addConstraintViolation();
+        context.unwrap(HibernateConstraintValidatorContext.class)
+                .addMessageParameter("min", MIN_LENGTH)
+                .addMessageParameter("max", MAX_LENGTH)
+                .buildConstraintViolationWithTemplate("{" + problem + "}")
+                .addConstraintViolation();
         return false;
     }
 
-    /** A jelszó első hibájának leírása, vagy {@code null}, ha a jelszó megfelel a szabálynak. */
+    /**
+     * A jelszó első hibájának üzenetkulcsa (a {@code messages.properties}-ben), vagy {@code null},
+     * ha a jelszó megfelel a szabálynak.
+     */
     public static String problem(String value) {
         if (value == null || value.isBlank()) {
-            return "A jelszó megadása kötelező.";
+            return "password.required";
         }
         if (value.length() < MIN_LENGTH) {
-            return "A jelszó legalább " + MIN_LENGTH + " karakter legyen.";
+            return "password.tooShort";
         }
         if (value.length() > MAX_LENGTH || value.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
-            return "A jelszó túl hosszú: legfeljebb " + MAX_LENGTH + " karakter lehet, ékezetes betűkkel kevesebb.";
+            return "password.tooLong";
         }
         boolean hasLetter = value.codePoints().anyMatch(Character::isLetter);
         boolean hasDigit = value.codePoints().anyMatch(Character::isDigit);
         if (!hasLetter || !hasDigit) {
-            return "A jelszóban legyen legalább egy betű és egy számjegy.";
+            return "password.needsLetterAndDigit";
         }
         return null;
     }

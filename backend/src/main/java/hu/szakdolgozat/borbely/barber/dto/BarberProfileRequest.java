@@ -10,12 +10,12 @@ import jakarta.validation.constraints.Size;
  * és az, hogy legkésőbb hány perccel a kezdés előtt foglalhatnak nála a vendégek.
  */
 public record BarberProfileRequest(
-        @Size(max = 500, message = "A bemutatkozás legfeljebb 500 karakter lehet.")
+        @Size(max = 500, message = "{validation.bio.size}")
         String bio,
 
-        @NotNull(message = "A foglalási határidő megadása kötelező.")
-        @Min(value = 0, message = "A foglalási határidő nem lehet negatív.")
-        @Max(value = 1440, message = "A foglalási határidő legfeljebb 1440 perc.")
+        @NotNull(message = "{validation.minLead.required}")
+        @Min(value = 0, message = "{validation.minLead.min}")
+        @Max(value = 1440, message = "{validation.minLead.max}")
         Integer minLeadMinutes
 ) {
 }

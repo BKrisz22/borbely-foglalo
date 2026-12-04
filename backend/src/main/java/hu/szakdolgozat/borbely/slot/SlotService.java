@@ -193,7 +193,7 @@ public class SlotService {
     public Barber requireActiveBarber(Long barberId) {
         return barbers.findWithDetailsById(barberId)
                 .filter(Barber::isActive)
-                .orElseThrow(() -> new NotFoundException("Nincs ilyen borbély: " + barberId));
+                .orElseThrow(() -> new NotFoundException("barber.notFound", barberId));
     }
 
     /** A borbély által vállalt, aktív szolgáltatás; ha nincs ilyen, 400. */
@@ -201,7 +201,7 @@ public class SlotService {
         return barber.getServices().stream()
                 .filter(service -> service.getId().equals(serviceId) && service.isActive())
                 .findFirst()
-                .orElseThrow(() -> new BadRequestException("Ez a borbély nem vállal ilyen szolgáltatást: " + serviceId));
+                .orElseThrow(() -> new BadRequestException("barber.doesNotOffer", serviceId));
     }
 
     private static int minuteOf(LocalTime time) {

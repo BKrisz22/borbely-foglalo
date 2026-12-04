@@ -47,7 +47,8 @@ public class OwnerAccountInitializer implements ApplicationRunner {
         // Hibás beállításnál az alkalmazás el sem indul, hogy a hiba azonnal kiderüljön.
         String problem = StrongPasswordValidator.problem(properties.password());
         if (problem != null) {
-            throw new IllegalStateException("Az OWNER_PASSWORD nem megfelelő: " + problem);
+            throw new IllegalStateException(
+                    "Az OWNER_PASSWORD nem felel meg a jelszószabálynak (" + problem + ").");
         }
         String email = AppUser.normalizeEmail(properties.email());
         if (users.existsByEmail(email)) {

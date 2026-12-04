@@ -73,11 +73,11 @@ public class ServiceOfferingService {
 
     private ServiceOffering find(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Nincs ilyen szolgáltatás: " + id));
+                .orElseThrow(() -> new NotFoundException("service.notFound", id));
     }
 
     private static ConflictException duplicateName(String name) {
-        return new ConflictException("Már létezik ilyen nevű szolgáltatás: " + name);
+        return new ConflictException("service.nameTaken", name);
     }
 
     private static String blankToNull(String value) {

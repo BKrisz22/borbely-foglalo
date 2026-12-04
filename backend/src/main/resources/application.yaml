@@ -1,6 +1,8 @@
 spring:
   application:
     name: borbely
+  messages:
+    fallback-to-system-locale: false
   config:
     import: optional:file:../.env[.properties]
   datasource:

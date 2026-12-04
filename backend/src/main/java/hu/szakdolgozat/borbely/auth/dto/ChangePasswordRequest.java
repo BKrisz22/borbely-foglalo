@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
  * Jelszócsere a jelenlegi jelszó ismeretében ({@code PUT /api/auth/password}).
  */
 public record ChangePasswordRequest(
-        @NotBlank(message = "A jelenlegi jelszó megadása kötelező.")
+        @NotBlank(message = "{validation.currentPassword.required}")
         String currentPassword,
 
         @StrongPassword

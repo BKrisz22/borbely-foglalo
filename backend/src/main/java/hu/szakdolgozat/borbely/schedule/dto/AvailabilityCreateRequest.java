@@ -12,8 +12,8 @@ import java.util.List;
  * például egy egész hónapé. Vagy mind bekerül, vagy egyik sem.
  */
 public record AvailabilityCreateRequest(
-        @NotEmpty(message = "Legalább egy munkaidő-sávot meg kell adni.")
-        @Size(max = 200, message = "Egyszerre legfeljebb 200 munkaidő-sáv adható meg.")
+        @NotEmpty(message = "{validation.slots.notEmpty}")
+        @Size(max = 200, message = "{validation.slots.size}")
         List<@NotNull @Valid AvailabilitySlotRequest> slots
 ) {
 }

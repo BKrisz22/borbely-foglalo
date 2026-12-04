@@ -7,10 +7,10 @@ import jakarta.validation.constraints.NotBlank;
  * A jelszószabályt itt szándékosan nem ellenőrzi: a régi jelszavak is működjenek.
  */
 public record LoginRequest(
-        @NotBlank(message = "Az e-mail-cím megadása kötelező.")
+        @NotBlank(message = "{validation.email.required}")
         String email,
 
-        @NotBlank(message = "A jelszó megadása kötelező.")
+        @NotBlank(message = "{validation.password.required}")
         String password
 ) {
 }

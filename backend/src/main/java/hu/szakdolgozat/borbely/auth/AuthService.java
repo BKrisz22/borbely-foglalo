@@ -51,7 +51,7 @@ public class AuthService {
     public AuthResponse register(RegisterRequest request) {
         String email = AppUser.normalizeEmail(request.email());
         if (users.existsByEmail(email)) {
-            throw new ConflictException("Ezzel az e-mail-címmel már van fiók: " + email);
+            throw new ConflictException("auth.emailTaken", email);
         }
         AppUser user = users.save(new AppUser(
                 email, passwordEncoder.encode(request.password()), request.fullName().trim(), Role.CUSTOMER));
@@ -81,10 +81,10 @@ public class AuthService {
     public void changePassword(Long userId, ChangePasswordRequest request) {
         AppUser user = find(userId);
         if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
-            throw new BadRequestException("A jelenlegi jelszó hibás.");
+            throw new BadRequestException("auth.currentPasswordWrong");
         }
         if (request.newPassword().equals(request.currentPassword())) {
-            throw new BadRequestException("Az új jelszó nem egyezhet meg a jelenlegivel.");
+            throw new BadRequestException("auth.samePassword");
         }
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         user.setMustChangePassword(false);
@@ -92,7 +92,7 @@ public class AuthService {
 
     private AppUser find(Long userId) {
         return users.findById(userId)
-                .orElseThrow(() -> new NotFoundException("Nincs ilyen felhasználó: " + userId));
+                .orElseThrow(() -> new NotFoundException("user.notFound", userId));
     }
 
     private AuthResponse authResponse(AppUser user) {

@@ -79,7 +79,7 @@ public class BarberService {
             return BarberResponse.from(barber);
         }
         if (!barber.isActive()) {
-            throw new NotFoundException("Nincs ilyen borbély: " + id);
+            throw new NotFoundException("barber.notFound", id);
         }
         return BarberPublicResponse.from(barber);
     }
@@ -88,7 +88,7 @@ public class BarberService {
     public BarberResponse create(BarberCreateRequest request) {
         String email = AppUser.normalizeEmail(request.email());
         if (users.existsByEmail(email)) {
-            throw new ConflictException("Ezzel az e-mail-címmel már van fiók: " + email);
+            throw new ConflictException("auth.emailTaken", email);
         }
         List<ServiceOffering> services = request.serviceIds() == null
                 ? List.of()
@@ -165,7 +165,7 @@ public class BarberService {
 
     private Barber find(Long id) {
         return barbers.findWithDetailsById(id)
-                .orElseThrow(() -> new NotFoundException("Nincs ilyen borbély: " + id));
+                .orElseThrow(() -> new NotFoundException("barber.notFound", id));
     }
 
     private List<ServiceOffering> loadServices(Set<Long> ids) {
@@ -173,7 +173,7 @@ public class BarberService {
         if (found.size() != ids.size()) {
             Set<Long> missing = new TreeSet<>(ids);
             found.forEach(service -> missing.remove(service.getId()));
-            throw new NotFoundException("Nincs ilyen szolgáltatás: " + missing);
+            throw new NotFoundException("service.someNotFound", missing.toString());
         }
         return found;
     }

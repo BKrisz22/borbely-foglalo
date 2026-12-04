@@ -1,9 +1,11 @@
 package hu.szakdolgozat.borbely.common;
 
-/** A keresett erőforrás nem létezik. A válasz 404 Not Found. */
-public class NotFoundException extends RuntimeException {
+import org.springframework.http.HttpStatus;
 
-    public NotFoundException(String message) {
-        super(message);
+/** A keresett erőforrás nem létezik. A válasz 404 Not Found. */
+public class NotFoundException extends ApiException {
+
+    public NotFoundException(String messageKey, Object... args) {
+        super(HttpStatus.NOT_FOUND, messageKey, args);
     }
 }

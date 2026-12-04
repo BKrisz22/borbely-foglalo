@@ -21,33 +21,33 @@ class StrongPasswordValidatorTest {
 
     @Test
     void rejectsBlankPassword() {
-        assertThat(StrongPasswordValidator.problem("   ")).contains("kötelező");
-        assertThat(StrongPasswordValidator.problem(null)).contains("kötelező");
+        assertThat(StrongPasswordValidator.problem("   ")).isEqualTo("password.required");
+        assertThat(StrongPasswordValidator.problem(null)).isEqualTo("password.required");
     }
 
     @Test
     void rejectsTooShortPassword() {
-        assertThat(StrongPasswordValidator.problem("Ab1")).contains("legalább 8");
+        assertThat(StrongPasswordValidator.problem("Ab1")).isEqualTo("password.tooShort");
     }
 
     @Test
     void rejectsPasswordWithoutDigit() {
-        assertThat(StrongPasswordValidator.problem("csakbetuk")).contains("számjegy");
+        assertThat(StrongPasswordValidator.problem("csakbetuk")).isEqualTo("password.needsLetterAndDigit");
     }
 
     @Test
     void rejectsPasswordWithoutLetter() {
-        assertThat(StrongPasswordValidator.problem("12345678")).contains("betű");
+        assertThat(StrongPasswordValidator.problem("12345678")).isEqualTo("password.needsLetterAndDigit");
     }
 
     @Test
     void rejectsMoreThan64Characters() {
-        assertThat(StrongPasswordValidator.problem("a1".repeat(33))).contains("túl hosszú");
+        assertThat(StrongPasswordValidator.problem("a1".repeat(33))).isEqualTo("password.tooLong");
     }
 
     @Test
     void rejectsMoreThan72BytesEvenUnder64Characters() {
         // 36 darab "á" (2-2 bájt) és egy számjegy: 37 karakter, de 73 bájt.
-        assertThat(StrongPasswordValidator.problem("á".repeat(36) + "1")).contains("túl hosszú");
+        assertThat(StrongPasswordValidator.problem("á".repeat(36) + "1")).isEqualTo("password.tooLong");
     }
 }

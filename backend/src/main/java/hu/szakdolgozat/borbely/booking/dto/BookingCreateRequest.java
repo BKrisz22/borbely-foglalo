@@ -11,13 +11,13 @@ import java.time.OffsetDateTime;
  * Az árat és a befejezést a szerver számolja, a klienstől nem fogadja el.
  */
 public record BookingCreateRequest(
-        @NotNull(message = "A borbély megadása kötelező.")
+        @NotNull(message = "{validation.barber.required}")
         Long barberId,
 
-        @NotNull(message = "A szolgáltatás megadása kötelező.")
+        @NotNull(message = "{validation.service.required}")
         Long serviceId,
 
-        @NotNull(message = "A kezdés megadása kötelező.")
+        @NotNull(message = "{validation.start.required}")
         OffsetDateTime startAt,
 
         Long customerId

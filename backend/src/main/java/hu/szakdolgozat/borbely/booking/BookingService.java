@@ -75,7 +75,7 @@ public class BookingService {
         } else {
             customerId = request.customerId();
             if (customerId == null) {
-                throw new BadRequestException("Add meg, melyik vendég nevére szól a foglalás (customerId).");
+                throw new BadRequestException("booking.customerRequired");
             }
         }
 
@@ -89,25 +89,21 @@ public class BookingService {
         // A vendég sorának zárolása: ugyanannak a vendégnek két egyidejű foglalása innentől egymás után fut.
         AppUser customer = users.findWithLockById(customerId)
                 .filter(user -> user.getRole() == Role.CUSTOMER && user.isEnabled())
-                .orElseThrow(() -> new BadRequestException(
-                        "Foglalni csak regisztrált, aktív vendég nevére lehet: " + customerId));
+                .orElseThrow(() -> new BadRequestException("booking.customerInvalid", customerId));
 
         Instant startAt = request.startAt().toInstant();
         if (!slots.isBookableStart(barber, service, startAt, byCustomer)) {
-            throw new ConflictException("Ez az időpont nem foglalható: közben lefoglalták, vagy kívül esik "
-                    + "a foglalható időn. Kérjük, válassz újat a szabad időpontok közül.");
+            throw new ConflictException("booking.slotUnavailable");
         }
         Booking booking = new Booking(barber, customer, service, startAt);
         if (bookings.existsActiveForCustomerOverlapping(customer.getId(), booking.getStartAt(), booking.getEndAt())) {
-            throw new ConflictException(byCustomer
-                    ? "Erre az időre már van foglalásod."
-                    : "A vendégnek erre az időre már van foglalása.");
+            throw new ConflictException(byCustomer ? "booking.customerOverlapSelf" : "booking.customerOverlapStaff");
         }
         try {
             bookings.saveAndFlush(booking);
         } catch (DataIntegrityViolationException e) {
             // Két vendég egyszerre ugyanarra az időpontra: a booking_no_overlap megkötés a másodikat elutasítja.
-            throw new ConflictException("Ezt az időpontot közben valaki más lefoglalta. Kérjük, válassz újat.");
+            throw new ConflictException("booking.takenMeanwhile");
         }
         return BookingResponse.from(booking);
     }
@@ -129,7 +125,7 @@ public class BookingService {
                     : bookings.findForBarber(barberId, start, end);
         } else if (Authentications.hasRole(authentication, Role.BARBER)) {
             Barber own = barbers.findByUserId(requireActor(Authentications.userId(authentication)))
-                    .orElseThrow(() -> new NotFoundException("Ehhez a fiókhoz nem tartozik borbélyprofil."));
+                    .orElseThrow(() -> new NotFoundException("booking.noBarberProfile"));
             if (barberId != null && !barberId.equals(own.getId())) {
                 throw new AccessDeniedException("Csak a saját naptáradat láthatod.");
             }
@@ -159,11 +155,10 @@ public class BookingService {
         Instant now = time.now();
         if (isStaff(booking, authentication)) {
             if (!now.isBefore(booking.getStartAt())) {
-                throw new ConflictException("Elkezdődött foglalás már nem mondható le.");
+                throw new ConflictException("booking.alreadyStarted");
             }
         } else if (now.isAfter(booking.getStartAt().minus(properties.cancelDeadline()))) {
-            throw new ConflictException("A kezdés előtt " + properties.cancelDeadline().toHours()
-                    + " órán belül az appban már nem mondható le a foglalás; kérjük, hívd a szalont.");
+            throw new ConflictException("booking.cancelDeadline", properties.cancelDeadline().toHours());
         }
         booking.cancel();
         return BookingResponse.from(booking);
@@ -188,7 +183,7 @@ public class BookingService {
         }
         requireBooked(booking);
         if (time.now().isBefore(booking.getStartAt())) {
-            throw new ConflictException("A foglalás csak a kezdése után zárható le.");
+            throw new ConflictException("booking.notStartedYet");
         }
         action.accept(booking);
         return BookingResponse.from(booking);
@@ -200,11 +195,11 @@ public class BookingService {
      */
     private Booking findVisible(Long id, Authentication authentication) {
         Booking booking = bookings.findWithDetailsById(id)
-                .orElseThrow(() -> new NotFoundException("Nincs ilyen foglalás: " + id));
+                .orElseThrow(() -> new NotFoundException("booking.notFound", id));
         Long actorId = Authentications.userId(authentication);
         boolean visible = isStaff(booking, authentication) || booking.getCustomer().getId().equals(actorId);
         if (!visible) {
-            throw new NotFoundException("Nincs ilyen foglalás: " + id);
+            throw new NotFoundException("booking.notFound", id);
         }
         return booking;
     }
@@ -217,7 +212,7 @@ public class BookingService {
 
     private static void requireBooked(Booking booking) {
         if (booking.getStatus() != BookingStatus.BOOKED) {
-            throw new ConflictException("A foglalás már le van mondva vagy le van zárva.");
+            throw new ConflictException("booking.notActive");
         }
     }
 

@@ -9,10 +9,10 @@ import java.time.LocalDate;
  * ({@code POST /api/barbers/{id}/availability/copy-week}). Mindkét dátum egy hétfő.
  */
 public record CopyWeekRequest(
-        @NotNull(message = "A forráshét megadása kötelező.")
+        @NotNull(message = "{validation.sourceWeek.required}")
         LocalDate sourceWeekStart,
 
-        @NotNull(message = "A célhét megadása kötelező.")
+        @NotNull(message = "{validation.targetWeek.required}")
         LocalDate targetWeekStart
 ) {
 }

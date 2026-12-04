@@ -76,10 +76,10 @@ public class AvailabilityService {
         LocalDate source = request.sourceWeekStart();
         LocalDate target = request.targetWeekStart();
         if (source.getDayOfWeek() != DayOfWeek.MONDAY || target.getDayOfWeek() != DayOfWeek.MONDAY) {
-            throw new BadRequestException("A hét kezdőnapjának hétfőnek kell lennie.");
+            throw new BadRequestException("schedule.weekStartNotMonday");
         }
         if (source.equals(target)) {
-            throw new BadRequestException("A forrás- és a célhét nem lehet ugyanaz.");
+            throw new BadRequestException("schedule.sameWeek");
         }
         long shiftDays = ChronoUnit.DAYS.between(source, target);
         List<AvailabilitySlotRequest> copies = findBetween(barberId, source, source.plusDays(6)).stream()
@@ -87,7 +87,7 @@ public class AvailabilityService {
                         slot.getWorkDate().plusDays(shiftDays), slot.getStartTime(), slot.getEndTime()))
                 .toList();
         if (copies.isEmpty()) {
-            throw new BadRequestException("A forráshéten nincs munkaidő, nincs mit másolni.");
+            throw new BadRequestException("schedule.sourceWeekEmpty");
         }
         return toResponses(createSlots(barber, copies));
     }
@@ -98,12 +98,12 @@ public class AvailabilityService {
                                        Authentication authentication) {
         access.requireManageable(barberId, authentication);
         Availability slot = find(barberId, id);
-        requireNotPast(slot, "Múltbeli munkaidő nem módosítható.");
+        requireNotPast(slot, "availability.pastNotEditable");
         requireValidTimes(request.startTime(), request.endTime());
 
         for (Availability other : findBetween(barberId, slot.getWorkDate(), slot.getWorkDate())) {
             if (!other.getId().equals(id) && overlaps(request.startTime(), request.endTime(), other)) {
-                throw new ConflictException("Ütközik egy meglévő munkaidővel: " + describe(other));
+                throw new ConflictException("availability.overlapsExisting", describe(other));
             }
         }
 
@@ -113,8 +113,7 @@ public class AvailabilityService {
                 .filter(booking -> booking.getStartAt().isBefore(newStart) || booking.getEndAt().isAfter(newEnd))
                 .count();
         if (outside > 0) {
-            throw new ConflictException("A módosítás után " + outside
-                    + " foglalás kívül esne a munkaidőn, ezért így nem menthető.");
+            throw new ConflictException("availability.bookingsOutside", outside);
         }
 
         slot.changeTimes(request.startTime(), request.endTime());
@@ -127,10 +126,10 @@ public class AvailabilityService {
     public void delete(Long barberId, Long id, Authentication authentication) {
         access.requireManageable(barberId, authentication);
         Availability slot = find(barberId, id);
-        requireNotPast(slot, "Múltbeli munkaidő nem törölhető.");
+        requireNotPast(slot, "availability.pastNotDeletable");
         int count = bookingsIn(slot).size();
         if (count > 0) {
-            throw new ConflictException("Ebbe a munkaidőbe " + count + " foglalás esik, ezért nem törölhető.");
+            throw new ConflictException("availability.hasBookings", count);
         }
         availabilities.delete(slot);
     }
@@ -144,7 +143,7 @@ public class AvailabilityService {
         for (AvailabilitySlotRequest slot : slots) {
             requireValidTimes(slot.startTime(), slot.endTime());
             if (slot.workDate().isBefore(today)) {
-                throw new BadRequestException("Múltbeli napra nem nyitható munkaidő: " + slot.workDate());
+                throw new BadRequestException("availability.pastDay", slot.workDate().toString());
             }
         }
 
@@ -153,8 +152,8 @@ public class AvailabilityService {
             AvailabilitySlotRequest previous = sorted.get(i - 1);
             AvailabilitySlotRequest current = sorted.get(i);
             if (previous.workDate().equals(current.workDate()) && current.startTime().isBefore(previous.endTime())) {
-                throw new ConflictException("A megadott munkaidő-sávok között átfedés van: "
-                        + describe(current.workDate(), current.startTime(), current.endTime()));
+                throw new ConflictException("availability.overlapInRequest",
+                        describe(current.workDate(), current.startTime(), current.endTime()));
             }
         }
 
@@ -164,7 +163,7 @@ public class AvailabilityService {
         for (AvailabilitySlotRequest slot : sorted) {
             for (Availability other : existing) {
                 if (other.getWorkDate().equals(slot.workDate()) && overlaps(slot.startTime(), slot.endTime(), other)) {
-                    throw new ConflictException("Ütközik egy meglévő munkaidővel: " + describe(other));
+                    throw new ConflictException("availability.overlapsExisting", describe(other));
                 }
             }
         }
@@ -177,7 +176,7 @@ public class AvailabilityService {
 
     private Availability find(Long barberId, Long id) {
         return availabilities.findByIdAndBarberId(id, barberId)
-                .orElseThrow(() -> new NotFoundException("Nincs ilyen munkaidő-sáv: " + id));
+                .orElseThrow(() -> new NotFoundException("availability.notFound", id));
     }
 
     private List<Availability> findBetween(Long barberId, LocalDate from, LocalDate to) {
@@ -192,18 +191,18 @@ public class AvailabilityService {
                 time.toInstant(slot.getWorkDate(), slot.getEndTime()));
     }
 
-    private void requireNotPast(Availability slot, String message) {
+    private void requireNotPast(Availability slot, String messageKey) {
         if (slot.getWorkDate().isBefore(time.today())) {
-            throw new BadRequestException(message);
+            throw new BadRequestException(messageKey);
         }
     }
 
     private static void requireValidTimes(LocalTime start, LocalTime end) {
         if (!onQuarterHour(start) || !onQuarterHour(end)) {
-            throw new BadRequestException("A munkaidő csak negyedórás pontossággal adható meg (például 9:00, 9:15, 9:30).");
+            throw new BadRequestException("availability.quarterHour");
         }
         if (!end.isAfter(start)) {
-            throw new BadRequestException("A munkaidő vége legyen későbbi, mint a kezdete.");
+            throw new BadRequestException("availability.endBeforeStart");
         }
     }
 

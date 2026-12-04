@@ -25,7 +25,7 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 @Retention(RUNTIME)
 public @interface StrongPassword {
 
-    String message() default "Érvénytelen jelszó.";
+    String message() default "{password.invalid}";
 
     Class<?>[] groups() default {};
 

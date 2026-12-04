@@ -1,12 +1,11 @@
 package hu.szakdolgozat.borbely.common;
 
-/**
- * Ütközés a meglévő adatokkal (például foglalt e-mail-cím vagy szolgáltatásnév).
- * A válasz 409 Conflict.
- */
-public class ConflictException extends RuntimeException {
+import org.springframework.http.HttpStatus;
 
-    public ConflictException(String message) {
-        super(message);
+/** Ütközés a meglévő adatokkal (például foglalt e-mail-cím vagy szolgáltatásnév). A válasz 409 Conflict. */
+public class ConflictException extends ApiException {
+
+    public ConflictException(String messageKey, Object... args) {
+        super(HttpStatus.CONFLICT, messageKey, args);
     }
 }

@@ -9,10 +9,10 @@ import java.time.LocalTime;
  * A nap nem változik; másik napra törléssel és új sávval lehet áttenni.
  */
 public record AvailabilityUpdateRequest(
-        @NotNull(message = "A kezdés megadása kötelező.")
+        @NotNull(message = "{validation.start.required}")
         LocalTime startTime,
 
-        @NotNull(message = "A befejezés megadása kötelező.")
+        @NotNull(message = "{validation.end.required}")
         LocalTime endTime
 ) {
 }

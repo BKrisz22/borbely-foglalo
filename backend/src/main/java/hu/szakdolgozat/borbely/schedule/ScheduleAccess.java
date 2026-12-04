@@ -25,7 +25,7 @@ public class ScheduleAccess {
     /** Visszaadja a borbélyt, ha a bejelentkezett felhasználó kezelheti a beosztását; különben 403. */
     public Barber requireManageable(Long barberId, Authentication authentication) {
         Barber barber = barbers.findById(barberId)
-                .orElseThrow(() -> new NotFoundException("Nincs ilyen borbély: " + barberId));
+                .orElseThrow(() -> new NotFoundException("barber.notFound", barberId));
         if (Authentications.isOwner(authentication)) {
             return barber;
         }

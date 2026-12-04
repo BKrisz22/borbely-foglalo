@@ -10,13 +10,13 @@ import jakarta.validation.constraints.Size;
  * a regisztrált felhasználó mindig vendég lesz.
  */
 public record RegisterRequest(
-        @NotBlank(message = "Az e-mail-cím megadása kötelező.")
-        @Email(message = "Érvénytelen e-mail-cím.")
-        @Size(max = 254, message = "Az e-mail-cím legfeljebb 254 karakter lehet.")
+        @NotBlank(message = "{validation.email.required}")
+        @Email(message = "{validation.email.invalid}")
+        @Size(max = 254, message = "{validation.email.size}")
         String email,
 
-        @NotBlank(message = "A név megadása kötelező.")
-        @Size(max = 100, message = "A név legfeljebb 100 karakter lehet.")
+        @NotBlank(message = "{validation.name.required}")
+        @Size(max = 100, message = "{validation.name.size}")
         String fullName,
 
         @StrongPassword

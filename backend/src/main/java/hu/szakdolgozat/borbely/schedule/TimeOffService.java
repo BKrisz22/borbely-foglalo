@@ -55,21 +55,20 @@ public class TimeOffService {
         Instant end = request.endAt().toInstant();
 
         if (!onQuarterHour(start) || !onQuarterHour(end)) {
-            throw new BadRequestException("A távollét csak negyedórás pontossággal adható meg (például 12:00, 12:15).");
+            throw new BadRequestException("timeOff.quarterHour");
         }
         if (!end.isAfter(start)) {
-            throw new BadRequestException("A távollét vége legyen későbbi, mint a kezdete.");
+            throw new BadRequestException("timeOff.endBeforeStart");
         }
         if (!end.isAfter(time.now())) {
-            throw new BadRequestException("Múltbeli távollét nem vehető fel.");
+            throw new BadRequestException("timeOff.past");
         }
         if (!timeOffs.findOverlapping(barberId, start, end).isEmpty()) {
-            throw new ConflictException("Ütközik egy meglévő távolléttel.");
+            throw new ConflictException("timeOff.overlapsExisting");
         }
         int count = bookings.findActiveOverlapping(barberId, start, end).size();
         if (count > 0) {
-            throw new ConflictException("Erre az időszakra " + count
-                    + " foglalás esik. Előbb a foglalásokat kell lemondani.");
+            throw new ConflictException("timeOff.hasBookings", count);
         }
 
         TimeOff saved = timeOffs.save(new TimeOff(barber, start, end, trimToNull(request.reason())));
@@ -81,9 +80,9 @@ public class TimeOffService {
     public void delete(Long barberId, Long id, Authentication authentication) {
         access.requireManageable(barberId, authentication);
         TimeOff timeOff = timeOffs.findByIdAndBarberId(id, barberId)
-                .orElseThrow(() -> new NotFoundException("Nincs ilyen távollét: " + id));
+                .orElseThrow(() -> new NotFoundException("timeOff.notFound", id));
         if (!timeOff.getEndAt().isAfter(time.now())) {
-            throw new BadRequestException("Múltbeli távollét nem törölhető.");
+            throw new BadRequestException("timeOff.pastNotDeletable");
         }
         timeOffs.delete(timeOff);
     }

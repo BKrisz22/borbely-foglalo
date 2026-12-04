@@ -30,7 +30,7 @@ public class CustomerService {
     public List<CustomerResponse> search(String query) {
         String trimmed = query == null ? "" : query.trim();
         if (trimmed.length() < MIN_QUERY_LENGTH) {
-            throw new BadRequestException("A kereséshez legalább " + MIN_QUERY_LENGTH + " karaktert adj meg.");
+            throw new BadRequestException("customer.queryTooShort", MIN_QUERY_LENGTH);
         }
         String pattern = "%" + escapeLike(trimmed.toLowerCase(Locale.ROOT)) + "%";
         return users.searchCustomers(pattern, PageRequest.of(0, MAX_RESULTS)).stream()

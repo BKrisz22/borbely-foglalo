@@ -86,10 +86,10 @@ public class ScheduleTime {
     /** Ellenőrzi a lekérdezett időszakot: a vége nem lehet korábbi a kezdeténél, és nem lehet túl hosszú. */
     public static void requireValidRange(LocalDate from, LocalDate to) {
         if (to.isBefore(from)) {
-            throw new BadRequestException("A záró dátum nem lehet korábbi a kezdő dátumnál.");
+            throw new BadRequestException("schedule.rangeReversed");
         }
         if (ChronoUnit.DAYS.between(from, to) >= MAX_RANGE_DAYS) {
-            throw new BadRequestException("Egyszerre legfeljebb " + MAX_RANGE_DAYS + " nap kérdezhető le.");
+            throw new BadRequestException("schedule.rangeTooLong", MAX_RANGE_DAYS);
         }
     }
 }
