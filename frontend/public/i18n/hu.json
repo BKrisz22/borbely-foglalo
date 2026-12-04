@@ -6,7 +6,11 @@
   "common": {
     "minutes": "{{minutes}} perc",
     "cancel": "Mégse",
-    "edit": "Módosítás"
+    "edit": "Módosítás",
+    "continue": "Tovább",
+    "close": "Bezárás",
+    "save": "Mentés",
+    "delete": "Törlés"
   },
   "nav": {
     "menu": "Menü",
@@ -187,6 +191,55 @@
     "confirmTitle": "Lemondod a foglalást?",
     "keep": "Mégse",
     "cancelled": "Lemondtad a foglalást."
+  },
+  "staff": {
+    "barber": "Borbély",
+    "legend": "Jelmagyarázat",
+    "workingTime": "Munkaidő",
+    "timeOff": "Távollét",
+    "timeOffWithReason": "Távollét: {{reason}}",
+    "booking": "Foglalás",
+    "status": "Állapot",
+    "startedHint": "A foglalás elkezdődött: jelöld, hogy a vendég megjelent-e.",
+    "markCompleted": "Megjelent",
+    "markNoShow": "Nem jelent meg"
+  },
+  "calendar": {
+    "noBarbers": "Még nincs aktív borbély, ezért nincs mit mutatni.",
+    "hintStart": "Kattints egy foglalásra a részletekért: kezdés előtt lemondható, utána lezárható. Üres időpontra kattintva telefonos foglalást vehetsz fel. A munkaidőt és a távolléteket a",
+    "hintEnd": "oldalon állíthatod be. A naptár percenként magától frissül.",
+    "newBookingNext": "A következő lépésben kiválasztod a szolgáltatást és a vendéget.",
+    "notifyCustomer": "Értesítsd a vendéget is.",
+    "cancelled": "A foglalást lemondtad.",
+    "completed": "Lezárva: a vendég megjelent.",
+    "noShow": "Lezárva: a vendég nem jelent meg."
+  },
+  "schedule": {
+    "noBarbers": "Még nincs aktív borbély, ezért nincs kinek beosztást készíteni.",
+    "hintStart": "Húzással jelölj ki egy időszakot (telefonon tartsd rajta az ujjad), és válaszd ki, munkaidő vagy távollét legyen; munkaidőn belüli távollétnél a húzást a blokk melletti sávban kezdd. A munkaidő a napján belül áthúzható, az alja nyújtható; kattintásra törölhető. A foglalásoknak a munkaidőn belül kell maradniuk. A foglalásokat a",
+    "hintEnd": "oldalon kezelheted.",
+    "newEntry": "Új bejegyzés",
+    "entryKind": "Bejegyzés fajtája",
+    "timeOffKinds": "Távollét (szabadság, betegség, ügyintézés)",
+    "sameDayOnly": "Munkaidő csak egy napon belül vehető fel; több napra távollét adható meg.",
+    "reason": "Indoklás (nem kötelező)",
+    "moveWithinDay": "A munkaidő csak a napján belül mozgatható; másik napra törléssel és új sávval teheted át.",
+    "availabilityAdded": "Munkaidő felvéve: {{range}}.",
+    "availabilityMoved": "Munkaidő módosítva: {{range}}.",
+    "timeOffAdded": "Távollét felvéve: {{range}}.",
+    "deleteAvailability": "Törlöd a munkaidőt?",
+    "deleteTimeOff": "Törlöd a távollétet?",
+    "deleted": "Törölve.",
+    "copyPrevious": "Előző hét másolása",
+    "copyPreviousConfirm": "Az előző hét ({{source}}) munkaidő-sávjai erre a hétre ({{target}}) kerülnek, ugyanarra a napra és órára. Ha bármelyik ütközik egy meglévővel, egyik sem másolódik át.",
+    "copy": "Másolás",
+    "copied": "{{count}} munkaidő-sáv átmásolva.",
+    "repeat": "Ismétlés {{weeks}} hétre",
+    "repeatConfirm": "A látott hét ({{source}}) munkaidő-sávjai a következő {{weeks}} hétre ({{targets}}) kerülnek, ugyanarra a napra és órára. Ha egy héten ütközés van, ott megáll; a már átmásolt hetek megmaradnak.",
+    "repeatAction": "Ismétlés",
+    "repeated": "A hét munkaideje átmásolva a következő {{weeks}} hétre.",
+    "repeatPartial": "{{done}} hét kész.",
+    "repeatFailed": "A(z) {{week}} közötti hétnél elakadt: {{error}}"
   },
   "comingSoon": {
     "extra": "Ez a funkció a bemutató utáni bővítések része.",

@@ -14,6 +14,7 @@ import {
 } from '@fullcalendar/angular';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { firstValueFrom, forkJoin } from 'rxjs';
 
 import { BookingApi } from '../../core/api/booking-api';
@@ -47,7 +48,7 @@ import { WeekCopy } from './week-copy';
  */
 @Component({
   selector: 'app-schedule-page',
-  imports: [FullCalendarModule, RouterLink, MatIconModule, BarberPicker, WeekCopy],
+  imports: [FullCalendarModule, RouterLink, TranslocoPipe, MatIconModule, BarberPicker, WeekCopy],
   providers: [ScheduleEntries],
   templateUrl: './schedule-page.html',
   styleUrl: './staff-page.scss',
@@ -70,8 +71,9 @@ export class SchedulePage {
     return start === null ? null : mondayOf(start);
   });
 
-  protected readonly options: CalendarOptions = {
-    ...baseCalendarOptions(),
+  /** Nyelvváltáskor új beállítás-objektum: új nyelv, és az események is újratöltődnek. */
+  protected readonly options = computed<CalendarOptions>(() => ({
+    ...baseCalendarOptions(this.language.current()),
     selectable: true,
     selectMirror: true,
     snapDuration: '00:15',
@@ -84,7 +86,7 @@ export class SchedulePage {
     eventClick: (info: EventClickInfo) => this.onEventClick(info),
     eventDrop: (info: EventChangeInfo) => this.onChange(info),
     eventResize: (info: EventChangeInfo) => this.onChange(info),
-  };
+  }));
 
   constructor() {
     effect(() => {
@@ -106,6 +108,7 @@ export class SchedulePage {
     const from = wallClock(info.startStr).date;
     const to = shiftDate(wallClock(info.endStr).date, -1);
     const today = toIsoDate(new Date());
+    const lang = this.language.current();
     this.error.set(null);
     return firstValueFrom(
       forkJoin({
@@ -115,11 +118,11 @@ export class SchedulePage {
       }),
     ).then(
       ({ availability, timeOffs, bookings }) => [
-        ...availability.map((slot) => availabilityEvent(slot, 'block', today)),
-        ...timeOffs.map((timeOff) => timeOffEvent(timeOff, 'block')),
+        ...availability.map((slot) => availabilityEvent(slot, 'block', today, lang)),
+        ...timeOffs.map((timeOff) => timeOffEvent(timeOff, 'block', lang)),
         ...bookings
           .filter((booking) => booking.status !== 'CANCELLED')
-          .map((booking) => bookingEvent(booking, this.language.current(), 'background')),
+          .map((booking) => bookingEvent(booking, lang, 'background')),
       ],
       (error: unknown) => {
         this.error.set(toProblem(error).message);

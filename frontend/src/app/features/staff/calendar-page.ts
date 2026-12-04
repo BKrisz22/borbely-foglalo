@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import {
   CalendarOptions,
   DateClickInfo,
@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import {
   EMPTY,
   Observable,
@@ -32,6 +33,7 @@ import { ScheduleApi } from '../../core/api/schedule-api';
 import { toProblem } from '../../core/http/problem';
 import { LanguageService } from '../../core/i18n/language.service';
 import { localized } from '../../core/i18n/localized';
+import { Translatable, msg } from '../../core/i18n/message';
 import { toIsoDate } from '../../core/time/local-date';
 import { shopDate, shopTime } from '../../core/time/shop-time';
 import { confirmAction } from '../../core/ui/confirm-dialog';
@@ -57,10 +59,10 @@ import { StaffBarberContext } from './staff-barber';
 /** Ilyen időközönként frissül magától a naptár (az új foglalások így maguktól megjelennek). */
 const REFRESH_INTERVAL_MS = 60_000;
 
-const DONE_MESSAGES: Readonly<Record<BookingAction, string>> = {
-  cancel: 'A foglalást lemondtad.',
-  complete: 'Lezárva: a vendég megjelent.',
-  noShow: 'Lezárva: a vendég nem jelent meg.',
+const DONE_MESSAGES: Readonly<Record<BookingAction, Translatable>> = {
+  cancel: msg('calendar.cancelled'),
+  complete: msg('calendar.completed'),
+  noShow: msg('calendar.noShow'),
 };
 
 /**
@@ -70,7 +72,14 @@ const DONE_MESSAGES: Readonly<Record<BookingAction, string>> = {
  */
 @Component({
   selector: 'app-calendar-page',
-  imports: [FullCalendarModule, RouterLink, MatButtonModule, MatIconModule, BarberPicker],
+  imports: [
+    FullCalendarModule,
+    RouterLink,
+    TranslocoPipe,
+    MatButtonModule,
+    MatIconModule,
+    BarberPicker,
+  ],
   templateUrl: './calendar-page.html',
   styleUrl: './staff-page.scss',
 })
@@ -86,13 +95,17 @@ export class CalendarPage {
   private readonly calendar = viewChild(FullCalendarComponent);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly options: CalendarOptions = {
-    ...baseCalendarOptions(),
+  /**
+   * Nyelvváltáskor új beállítás-objektum készül: a FullCalendar átvált az új nyelvre, és az új
+   * eseményforrás miatt újratölti az eseményeket, így a címük is az új nyelven jelenik meg.
+   */
+  protected readonly options = computed<CalendarOptions>(() => ({
+    ...baseCalendarOptions(this.language.current()),
     snapDuration: '00:15',
     events: (info: EventSourceFuncInfo) => this.loadEvents(info),
     eventClick: (info: EventClickInfo) => this.onEventClick(info),
     dateClick: (info: DateClickInfo) => this.onDateClick(info),
-  };
+  }));
 
   constructor() {
     // Másik borbély választásakor (tulajdonos) újratölt.
@@ -123,6 +136,7 @@ export class CalendarPage {
     const from = wallClock(info.startStr).date;
     const to = shiftDate(wallClock(info.endStr).date, -1);
     const today = toIsoDate(new Date());
+    const lang = this.language.current();
     this.error.set(null);
     return firstValueFrom(
       forkJoin({
@@ -132,11 +146,11 @@ export class CalendarPage {
       }),
     ).then(
       ({ bookings, availability, timeOffs }) => [
-        ...availability.map((slot) => availabilityEvent(slot, 'background', today)),
-        ...timeOffs.map((timeOff) => timeOffEvent(timeOff, 'background')),
+        ...availability.map((slot) => availabilityEvent(slot, 'background', today, lang)),
+        ...timeOffs.map((timeOff) => timeOffEvent(timeOff, 'background', lang)),
         ...bookings
           .filter((booking) => booking.status !== 'CANCELLED')
-          .map((booking) => bookingEvent(booking, this.language.current())),
+          .map((booking) => bookingEvent(booking, lang)),
       ],
       (error: unknown) => {
         this.error.set(toProblem(error).message);
@@ -153,12 +167,11 @@ export class CalendarPage {
     }
     const { date, time } = wallClock(info.dateStr);
     const who = this.context.barberName();
+    const day = dayLabel(date, this.language.current());
     confirmAction(this.dialog, {
-      title: 'Foglalás felvétele',
-      message:
-        `${who ? who + ', ' : ''}${dayLabel(date)}, ${time}. ` +
-        'A következő lépésben kiválasztod a szolgáltatást és a vendéget.',
-      confirmLabel: 'Tovább',
+      title: translate('nav.staffBooking'),
+      message: `${who ? who + ', ' : ''}${day}, ${time}. ${translate('calendar.newBookingNext')}`,
+      confirmLabel: translate('common.continue'),
     })
       .pipe(filter((confirmed) => confirmed))
       .subscribe(() => {
@@ -205,10 +218,14 @@ export class CalendarPage {
     if (action === 'noShow') {
       return this.bookings.noShow(booking.id).pipe(map(() => action));
     }
+    const lang = this.language.current();
+    const service = localized(booking.serviceName, booking.serviceNameEn, lang);
+    const when = `${shopDate(booking.startAt, lang)} ${shopTime(booking.startAt)}`;
     return confirmAction(this.dialog, {
-      title: 'Lemondod a foglalást?',
-      message: `${booking.customerName}: ${localized(booking.serviceName, booking.serviceNameEn, this.language.current())}, ${shopDate(booking.startAt)} ${shopTime(booking.startAt)}. Értesítsd a vendéget is.`,
-      confirmLabel: 'Lemondás',
+      title: translate('myBookings.confirmTitle'),
+      message: `${booking.customerName}: ${service}, ${when}. ${translate('calendar.notifyCustomer')}`,
+      confirmLabel: translate('myBookings.cancel'),
+      cancelLabel: translate('myBookings.keep'),
     }).pipe(
       switchMap((confirmed) =>
         confirmed ? this.bookings.cancel(booking.id).pipe(map(() => action)) : EMPTY,

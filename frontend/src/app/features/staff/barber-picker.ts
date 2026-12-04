@@ -1,17 +1,18 @@
 import { Component, inject } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { StaffBarberContext } from './staff-barber';
 
 /** Borbélyválasztó a tulajdonosnak; a borbély a saját naptárát látja, neki nem jelenik meg. */
 @Component({
   selector: 'app-barber-picker',
-  imports: [MatFormFieldModule, MatSelectModule],
+  imports: [MatFormFieldModule, MatSelectModule, TranslocoPipe],
   template: `
     @if (context.isOwner()) {
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="picker">
-        <mat-label>Borbély</mat-label>
+        <mat-label>{{ 'staff.barber' | transloco }}</mat-label>
         <mat-select [value]="context.barberId()" (valueChange)="context.select($event)">
           @for (barber of context.barbers() ?? []; track barber.id) {
             <mat-option [value]="barber.id">{{ barber.fullName }}</mat-option>

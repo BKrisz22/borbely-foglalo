@@ -6,7 +6,11 @@
   "common": {
     "minutes": "{{minutes}} min",
     "cancel": "Cancel",
-    "edit": "Change"
+    "edit": "Change",
+    "continue": "Continue",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete"
   },
   "nav": {
     "menu": "Menu",
@@ -187,6 +191,55 @@
     "confirmTitle": "Cancel this booking?",
     "keep": "Keep it",
     "cancelled": "Your booking has been cancelled."
+  },
+  "staff": {
+    "barber": "Barber",
+    "legend": "Legend",
+    "workingTime": "Working hours",
+    "timeOff": "Time off",
+    "timeOffWithReason": "Time off: {{reason}}",
+    "booking": "Booking",
+    "status": "Status",
+    "startedHint": "The booking has started: mark whether the customer showed up.",
+    "markCompleted": "Showed up",
+    "markNoShow": "Didn't show up"
+  },
+  "calendar": {
+    "noBarbers": "There are no active barbers yet, so there is nothing to show.",
+    "hintStart": "Click a booking for details: it can be cancelled before it starts and closed afterwards. Click an empty time to add a phone booking. Working hours and time off are set on the",
+    "hintEnd": "page. The calendar refreshes itself every minute.",
+    "newBookingNext": "Next you choose the service and the customer.",
+    "notifyCustomer": "Let the customer know as well.",
+    "cancelled": "Booking cancelled.",
+    "completed": "Closed: the customer showed up.",
+    "noShow": "Closed: the customer did not show up."
+  },
+  "schedule": {
+    "noBarbers": "There are no active barbers yet, so there is no one to schedule.",
+    "hintStart": "Drag to select a period (on a phone, press and hold) and choose working hours or time off; for time off within working hours, start dragging in the strip next to the block. Working hours can be dragged within their day and stretched at the bottom; click one to delete it. Bookings must stay within working hours. Bookings are managed on the",
+    "hintEnd": "page.",
+    "newEntry": "New entry",
+    "entryKind": "Entry type",
+    "timeOffKinds": "Time off (holiday, illness, errands)",
+    "sameDayOnly": "Working hours must fall within a single day; time off can span several days.",
+    "reason": "Reason (optional)",
+    "moveWithinDay": "Working hours can only be moved within their day; to move them to another day, delete them and add a new slot.",
+    "availabilityAdded": "Working hours added: {{range}}.",
+    "availabilityMoved": "Working hours changed: {{range}}.",
+    "timeOffAdded": "Time off added: {{range}}.",
+    "deleteAvailability": "Delete these working hours?",
+    "deleteTimeOff": "Delete this time off?",
+    "deleted": "Deleted.",
+    "copyPrevious": "Copy previous week",
+    "copyPreviousConfirm": "The working hours of the previous week ({{source}}) are copied to this week ({{target}}), to the same days and times. If any of them overlaps an existing slot, nothing is copied.",
+    "copy": "Copy",
+    "copied": "Working-hour slots copied: {{count}}.",
+    "repeat": "Repeat for {{weeks}} weeks",
+    "repeatConfirm": "The working hours of the week shown ({{source}}) are copied to the next {{weeks}} weeks ({{targets}}), to the same days and times. If a week has an overlap, copying stops there; weeks already copied are kept.",
+    "repeatAction": "Repeat",
+    "repeated": "The week's working hours were copied to the following weeks: {{weeks}}.",
+    "repeatPartial": "Weeks done: {{done}}.",
+    "repeatFailed": "Stopped at the week of {{week}}: {{error}}"
   },
   "comingSoon": {
     "extra": "This feature is part of the extensions after the demo.",

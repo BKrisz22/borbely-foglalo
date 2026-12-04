@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE, Language, perLanguage } from '../i18n/language';
+import { Language, perLanguage } from '../i18n/language';
 
 /**
  * Időpontok megjelenítése az üzlet idejében (Europe/Budapest), a böngésző időzónájától
@@ -24,7 +24,7 @@ const timeFormat = new Intl.DateTimeFormat('hu-HU', {
 });
 
 /** "2026. november 26., csütörtök", angolul "Thursday, 26 November 2026". */
-export function shopDate(instant: string, lang: Language = DEFAULT_LANGUAGE): string {
+export function shopDate(instant: string, lang: Language): string {
   return DATE_FORMATS[lang].format(new Date(instant));
 }
 

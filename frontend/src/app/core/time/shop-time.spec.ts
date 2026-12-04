@@ -10,7 +10,7 @@ describe('shop-time', () => {
   });
 
   it('a napot is az üzlet ideje szerint adja (UTC szerint még előző nap)', () => {
-    const date = shopDate('2026-11-25T23:30:00Z');
+    const date = shopDate('2026-11-25T23:30:00Z', 'hu');
     expect(date).toContain('november 26.');
     expect(date).toContain('csütörtök');
   });

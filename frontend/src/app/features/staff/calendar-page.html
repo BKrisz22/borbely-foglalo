@@ -1,11 +1,11 @@
 <div class="page">
   <div class="head">
-    <h1 class="page-title">Naptár</h1>
+    <h1 class="page-title">{{ 'nav.calendar' | transloco }}</h1>
     <div class="actions">
       <app-barber-picker />
       <a matButton="filled" routerLink="/foglalas">
         <mat-icon>add</mat-icon>
-        Foglalás felvétele
+        {{ 'nav.staffBooking' | transloco }}
       </a>
     </div>
   </div>
@@ -19,24 +19,23 @@
   @if (context.isOwner() && context.barbers()?.length === 0) {
     <div class="form-info">
       <mat-icon>info</mat-icon>
-      <span>Még nincs aktív borbély, ezért nincs mit mutatni.</span>
+      <span>{{ 'calendar.noBarbers' | transloco }}</span>
     </div>
   }
 
-  <ul class="legend" aria-label="Jelmagyarázat">
-    <li><span class="swatch booked"></span>Foglalt</li>
-    <li><span class="swatch completed"></span>Teljesítve</li>
-    <li><span class="swatch no-show"></span>Nem jelent meg</li>
-    <li><span class="swatch availability"></span>Munkaidő</li>
-    <li><span class="swatch time-off"></span>Távollét</li>
+  <ul class="legend" [attr.aria-label]="'staff.legend' | transloco">
+    <li><span class="swatch booked"></span>{{ 'bookingStatus.BOOKED' | transloco }}</li>
+    <li><span class="swatch completed"></span>{{ 'bookingStatus.COMPLETED' | transloco }}</li>
+    <li><span class="swatch no-show"></span>{{ 'bookingStatus.NO_SHOW' | transloco }}</li>
+    <li><span class="swatch availability"></span>{{ 'staff.workingTime' | transloco }}</li>
+    <li><span class="swatch time-off"></span>{{ 'staff.timeOff' | transloco }}</li>
   </ul>
 
-  <full-calendar [options]="options" />
+  <full-calendar [options]="options()" />
 
   <p class="muted hint">
-    Kattints egy foglalásra a részletekért: kezdés előtt lemondható, utána lezárható. Üres időpontra
-    kattintva telefonos foglalást vehetsz fel. A munkaidőt és a távolléteket a
-    <a routerLink="/beosztas">Beosztás</a> oldalon állíthatod be. A naptár percenként magától
-    frissül.
+    {{ 'calendar.hintStart' | transloco }}
+    <a routerLink="/beosztas">{{ 'nav.schedule' | transloco }}</a>
+    {{ 'calendar.hintEnd' | transloco }}
   </p>
 </div>

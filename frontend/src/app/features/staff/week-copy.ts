@@ -2,10 +2,13 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { concatMap, filter, from, switchMap, tap } from 'rxjs';
 
 import { ScheduleApi } from '../../core/api/schedule-api';
 import { toProblem } from '../../core/http/problem';
+import { LanguageService } from '../../core/i18n/language.service';
+import { msg } from '../../core/i18n/message';
 import { toIsoDate } from '../../core/time/local-date';
 import { confirmAction } from '../../core/ui/confirm-dialog';
 import { Notifier } from '../../core/ui/notifier';
@@ -20,17 +23,17 @@ const REPEAT_WEEKS = 4;
  */
 @Component({
   selector: 'app-week-copy',
-  imports: [MatButtonModule, MatIconModule],
+  imports: [MatButtonModule, MatIconModule, TranslocoPipe],
   // A gombok a szülő .actions sorának elemei maradnak, mintha nem lenne köztük saját elem.
   host: { style: 'display: contents' },
   template: `
     <button matButton="tonal" type="button" [disabled]="!canCopy()" (click)="copyPreviousWeek()">
       <mat-icon>content_copy</mat-icon>
-      Előző hét másolása
+      {{ 'schedule.copyPrevious' | transloco }}
     </button>
     <button matButton="tonal" type="button" [disabled]="!canCopy()" (click)="repeatWeek()">
       <mat-icon>repeat</mat-icon>
-      Ismétlés {{ repeatWeeks }} hétre
+      {{ 'schedule.repeat' | transloco: { weeks: repeatWeeks } }}
     </button>
   `,
 })
@@ -38,6 +41,7 @@ export class WeekCopy {
   private readonly schedule = inject(ScheduleApi);
   private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(Notifier);
+  private readonly language = inject(LanguageService);
 
   /** A látott hét hétfője ("2026-11-23"). */
   readonly week = input.required<string | null>();
@@ -65,13 +69,14 @@ export class WeekCopy {
       return;
     }
     const source = shiftDate(target, -7);
+    const lang = this.language.current();
     confirmAction(this.dialog, {
-      title: 'Előző hét másolása',
-      message:
-        `Az előző hét (${weekLabel(source)}) munkaidő-sávjai erre a hétre (${weekLabel(target)}) ` +
-        'kerülnek, ugyanarra a napra és órára. Ha bármelyik ütközik egy meglévővel, ' +
-        'egyik sem másolódik át.',
-      confirmLabel: 'Másolás',
+      title: translate('schedule.copyPrevious'),
+      message: translate('schedule.copyPreviousConfirm', {
+        source: weekLabel(source, lang),
+        target: weekLabel(target, lang),
+      }),
+      confirmLabel: translate('schedule.copy'),
     })
       .pipe(
         filter((confirmed) => confirmed),
@@ -83,7 +88,7 @@ export class WeekCopy {
       .subscribe({
         next: (slots) => {
           this.copying.set(false);
-          this.notifier.info(`${slots.length} munkaidő-sáv átmásolva.`);
+          this.notifier.info(msg('schedule.copied', { count: slots.length }));
           this.changed.emit();
         },
         error: (error: unknown) => {
@@ -108,13 +113,15 @@ export class WeekCopy {
     );
     let done = 0;
     let current = targets[0];
+    const lang = this.language.current();
     confirmAction(this.dialog, {
-      title: `Ismétlés ${REPEAT_WEEKS} hétre`,
-      message:
-        `A látott hét (${weekLabel(source)}) munkaidő-sávjai a következő ${REPEAT_WEEKS} hétre ` +
-        `(${weeksLabel(targets[0], REPEAT_WEEKS)}) kerülnek, ugyanarra a napra és órára. ` +
-        'Ha egy héten ütközés van, ott megáll; a már átmásolt hetek megmaradnak.',
-      confirmLabel: 'Ismétlés',
+      title: translate('schedule.repeat', { weeks: REPEAT_WEEKS }),
+      message: translate('schedule.repeatConfirm', {
+        source: weekLabel(source, lang),
+        weeks: REPEAT_WEEKS,
+        targets: weeksLabel(targets[0], REPEAT_WEEKS, lang),
+      }),
+      confirmLabel: translate('schedule.repeatAction'),
     })
       .pipe(
         filter((confirmed) => confirmed),
@@ -129,16 +136,18 @@ export class WeekCopy {
         complete: () => {
           this.copying.set(false);
           if (done > 0) {
-            this.notifier.info(`A hét munkaideje átmásolva a következő ${done} hétre.`);
+            this.notifier.info(msg('schedule.repeated', { weeks: done }));
             this.changed.emit();
           }
         },
         error: (error: unknown) => {
           this.copying.set(false);
-          const prefix = done > 0 ? `${done} hét kész. ` : '';
-          this.notifier.error(
-            `${prefix}A ${weekLabel(current)} közötti hétnél elakadt: ${toProblem(error).message}`,
-          );
+          const failed = translate('schedule.repeatFailed', {
+            week: weekLabel(current, lang),
+            error: toProblem(error).message,
+          });
+          const prefix = done > 0 ? `${translate('schedule.repeatPartial', { done })} ` : '';
+          this.notifier.error(prefix + failed);
           this.changed.emit();
         },
       });

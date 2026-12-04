@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { DateSelectInfo } from '@fullcalendar/angular';
+import { translate } from '@jsverse/transloco';
 import {
   EMPTY,
   Observable,
@@ -16,6 +17,8 @@ import {
 import { Availability, TimeOff } from '../../core/api/api.models';
 import { ScheduleApi } from '../../core/api/schedule-api';
 import { toProblem } from '../../core/http/problem';
+import { LanguageService } from '../../core/i18n/language.service';
+import { Message, msg } from '../../core/i18n/message';
 import { confirmAction } from '../../core/ui/confirm-dialog';
 import { Notifier } from '../../core/ui/notifier';
 import {
@@ -39,6 +42,7 @@ export class ScheduleEntries {
   private readonly schedule = inject(ScheduleApi);
   private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(Notifier);
+  private readonly language = inject(LanguageService);
 
   /**
    * Új munkaidő vagy távollét a kijelölt időszakra; a párbeszédablakban dől el, melyik (meglévő
@@ -54,7 +58,7 @@ export class ScheduleEntries {
     const start = wallClock(info.startStr);
     const end = wallClock(info.endStr);
     return openNewEntry(this.dialog, {
-      label: rangeLabel(start, end),
+      label: rangeLabel(start, end, this.language.current()),
       sameDay: availabilityRequest(start, end) !== null,
       insideWorkingTime,
     }).pipe(
@@ -76,9 +80,7 @@ export class ScheduleEntries {
     const slot = availabilityRequest(start, end);
     if (slot === null || slot.workDate !== availability.workDate) {
       failed();
-      this.notifier.error(
-        'A munkaidő csak a napján belül mozgatható; másik napra törléssel és új sávval teheted át.',
-      );
+      this.notifier.error(msg('schedule.moveWithinDay'));
       return EMPTY;
     }
     return this.schedule
@@ -87,21 +89,28 @@ export class ScheduleEntries {
         endTime: slot.endTime,
       })
       .pipe(
-        map(() => `Munkaidő módosítva: ${rangeLabel(start, end)}.`),
+        map(() => msg('schedule.availabilityMoved', { range: this.range(start, end) })),
         this.report(failed),
       );
   }
 
   deleteAvailability(slot: Availability): Observable<void> {
-    return this.confirmDelete('Törlöd a munkaidőt?', availabilityLabel(slot), () =>
+    const label = availabilityLabel(slot, this.language.current());
+    return this.confirmDelete(translate('schedule.deleteAvailability'), label, () =>
       this.schedule.deleteAvailability(slot.barberId, slot.id),
     );
   }
 
   deleteTimeOff(timeOff: TimeOff): Observable<void> {
-    return this.confirmDelete('Törlöd a távollétet?', timeOffLabel(timeOff), () =>
+    const label = timeOffLabel(timeOff, this.language.current());
+    return this.confirmDelete(translate('schedule.deleteTimeOff'), label, () =>
       this.schedule.deleteTimeOff(timeOff.barberId, timeOff.id),
     );
+  }
+
+  /** A kijelölt időszak a választott nyelven, az üzenetekhez. */
+  private range(start: WallClock, end: WallClock): string {
+    return rangeLabel(start, end, this.language.current());
   }
 
   private save(
@@ -110,12 +119,12 @@ export class ScheduleEntries {
     start: WallClock,
     end: WallClock,
     info: DateSelectInfo,
-  ): Observable<string> {
+  ): Observable<Message> {
     const slot = availabilityRequest(start, end);
     if (result.kind === 'availability' && slot !== null) {
       return this.schedule
         .createAvailability(barberId, [slot])
-        .pipe(map(() => `Munkaidő felvéve: ${rangeLabel(start, end)}.`));
+        .pipe(map(() => msg('schedule.availabilityAdded', { range: this.range(start, end) })));
     }
     return this.schedule
       .createTimeOff(barberId, {
@@ -123,7 +132,7 @@ export class ScheduleEntries {
         endAt: withShopOffset(info.endStr),
         reason: result.kind === 'timeOff' ? result.reason : null,
       })
-      .pipe(map(() => `Távollét felvéve: ${rangeLabel(start, end)}.`));
+      .pipe(map(() => msg('schedule.timeOffAdded', { range: this.range(start, end) })));
   }
 
   private confirmDelete(
@@ -131,18 +140,22 @@ export class ScheduleEntries {
     message: string,
     remove: () => Observable<void>,
   ): Observable<void> {
-    return confirmAction(this.dialog, { title, message, confirmLabel: 'Törlés' }).pipe(
+    return confirmAction(this.dialog, {
+      title,
+      message,
+      confirmLabel: translate('common.delete'),
+    }).pipe(
       filter((confirmed) => confirmed),
       switchMap(() => remove()),
-      map(() => 'Törölve.'),
+      map(() => msg('schedule.deleted')),
       this.report(),
     );
   }
 
   /** Sikernél kiírja az üzenetet és jelez; hibánál lefuttatja a `failed`-et, és kiírja a hibát. */
-  private report(failed?: () => void): OperatorFunction<string, void> {
+  private report(failed?: () => void): OperatorFunction<Message, void> {
     return pipe(
-      tap((message: string) => this.notifier.info(message)),
+      tap((message: Message) => this.notifier.info(message)),
       map(() => undefined),
       catchError((error: unknown) => {
         failed?.();

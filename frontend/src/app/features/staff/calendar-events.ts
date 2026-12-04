@@ -8,7 +8,7 @@ import {
   BookingStatus,
   TimeOff,
 } from '../../core/api/api.models';
-import { Language } from '../../core/i18n/language';
+import { Language, perLanguage } from '../../core/i18n/language';
 import { localized } from '../../core/i18n/localized';
 import { addDays, fromIsoDate, toIsoDate } from '../../core/time/local-date';
 import { shopDate, shopOffset, shopTime } from '../../core/time/shop-time';
@@ -87,10 +87,11 @@ export function availabilityEvent(
   availability: Availability,
   display: EntryDisplay,
   today: string,
+  lang: Language,
 ): EventInput {
   return {
     id: `availability-${availability.id}`,
-    title: 'Munkaidő',
+    title: translate('staff.workingTime', {}, lang),
     start: `${availability.workDate}T${hhmm(availability.startTime)}`,
     end: `${availability.workDate}T${hhmm(availability.endTime)}`,
     display: display === 'background' ? 'background' : 'auto',
@@ -102,10 +103,12 @@ export function availabilityEvent(
   };
 }
 
-export function timeOffEvent(timeOff: TimeOff, display: EntryDisplay): EventInput {
+export function timeOffEvent(timeOff: TimeOff, display: EntryDisplay, lang: Language): EventInput {
   return {
     id: `time-off-${timeOff.id}`,
-    title: timeOff.reason ? `Távollét: ${timeOff.reason}` : 'Távollét',
+    title: timeOff.reason
+      ? translate('staff.timeOffWithReason', { reason: timeOff.reason }, lang)
+      : translate('staff.timeOff', {}, lang),
     start: timeOff.startAt,
     end: timeOff.endAt,
     display: display === 'background' ? 'background' : 'auto',
@@ -178,54 +181,63 @@ export function shiftDate(date: string, days: number): string {
   return toIsoDate(addDays(fromIsoDate(date), days));
 }
 
-const dayFormat = new Intl.DateTimeFormat('hu-HU', {
-  timeZone: 'UTC',
-  month: 'long',
-  day: 'numeric',
-  weekday: 'long',
-});
+// A nap ISO-dátumként érkezik, ezért UTC-ben formázzuk: így nem csúszik el a böngésző időzónájával.
+const DAY_FORMATS = perLanguage(
+  (locale) =>
+    new Intl.DateTimeFormat(locale, {
+      timeZone: 'UTC',
+      month: 'long',
+      day: 'numeric',
+      weekday: 'long',
+    }),
+);
 
-/** "november 24., kedd" */
-export function dayLabel(date: string): string {
-  return dayFormat.format(new Date(`${date}T00:00:00Z`));
+const SHORT_DAY_FORMATS = perLanguage(
+  (locale) =>
+    new Intl.DateTimeFormat(locale, {
+      timeZone: 'UTC',
+      month: 'short',
+      day: 'numeric',
+    }),
+);
+
+/** "november 24., kedd", angolul "Tuesday 24 November" */
+export function dayLabel(date: string, lang: Language): string {
+  return DAY_FORMATS[lang].format(new Date(`${date}T00:00:00Z`));
 }
 
-const shortDayFormat = new Intl.DateTimeFormat('hu-HU', {
-  timeZone: 'UTC',
-  month: 'short',
-  day: 'numeric',
-});
-
-/** A hétfőtől vasárnapig tartó hét: "nov. 23. – nov. 29." */
-export function weekLabel(monday: string): string {
-  return weeksLabel(monday, 1);
+/** A hétfőtől vasárnapig tartó hét: "nov. 23. – nov. 29.", angolul "23 Nov – 29 Nov" */
+export function weekLabel(monday: string, lang: Language): string {
+  return weeksLabel(monday, 1, lang);
 }
 
 /** Egymást követő hetek a hétfőtől az utolsó vasárnapig: "nov. 30. – dec. 27." */
-export function weeksLabel(firstMonday: string, weeks: number): string {
-  const day = (date: string) => shortDayFormat.format(new Date(`${date}T00:00:00Z`));
+export function weeksLabel(firstMonday: string, weeks: number, lang: Language): string {
+  const day = (date: string) => SHORT_DAY_FORMATS[lang].format(new Date(`${date}T00:00:00Z`));
   return `${day(firstMonday)} – ${day(shiftDate(firstMonday, 7 * weeks - 1))}`;
 }
 
 /** "november 24., kedd, 09:00–12:00", több napon át: "november 24., kedd 12:00 – november 26., csütörtök 18:00" */
-export function rangeLabel(start: WallClock, end: WallClock): string {
+export function rangeLabel(start: WallClock, end: WallClock, lang: Language): string {
+  const day = (date: string) => dayLabel(date, lang);
   return start.date === end.date
-    ? `${dayLabel(start.date)}, ${start.time}–${end.time}`
-    : `${dayLabel(start.date)} ${start.time} – ${dayLabel(end.date)} ${end.time}`;
+    ? `${day(start.date)}, ${start.time}–${end.time}`
+    : `${day(start.date)} ${start.time} – ${day(end.date)} ${end.time}`;
 }
 
 /** Egy munkaidő-sáv a megerősítő ablakhoz: "november 24., kedd, 09:00–12:00". */
-export function availabilityLabel(slot: Availability): string {
+export function availabilityLabel(slot: Availability, lang: Language): string {
   return rangeLabel(
     { date: slot.workDate, time: hhmm(slot.startTime) },
     { date: slot.workDate, time: hhmm(slot.endTime) },
+    lang,
   );
 }
 
 /** Egy távollét a megerősítő ablakhoz, az üzlet idejében, az indoklással: "2026. november 24., kedd, 12:00–14:00 (orvos)". */
-export function timeOffLabel(timeOff: TimeOff): string {
-  const startDate = shopDate(timeOff.startAt);
-  const endDate = shopDate(timeOff.endAt);
+export function timeOffLabel(timeOff: TimeOff, lang: Language): string {
+  const startDate = shopDate(timeOff.startAt, lang);
+  const endDate = shopDate(timeOff.endAt, lang);
   const range =
     startDate === endDate
       ? `${startDate}, ${shopTime(timeOff.startAt)}–${shopTime(timeOff.endAt)}`

@@ -10,6 +10,7 @@ import {
   availabilityLabel,
   availabilityRequest,
   bookingEvent,
+  dayLabel,
   entryOf,
   instantOf,
   mondayOf,
@@ -58,13 +59,13 @@ const TIME_OFF: TimeOff = {
   reason: 'Orvos',
 };
 
-describe('bookingEvent', () => {
-  beforeEach(() => {
-    // A lezárt foglalás állapota fordítási kulcsból jön.
-    TestBed.configureTestingModule({ imports: [translocoTesting()] });
-    TestBed.inject(TranslocoService);
-  });
+beforeEach(() => {
+  // Az események címe (állapot, munkaidő, távollét) fordítási kulcsból jön.
+  TestBed.configureTestingModule({ imports: [translocoTesting()] });
+  TestBed.inject(TranslocoService);
+});
 
+describe('bookingEvent', () => {
   it('a vendég és a szolgáltatás a cím, az eredeti foglalás az eseményen marad', () => {
     const event = bookingEvent(booking(), 'hu');
     expect(event.id).toBe('booking-12');
@@ -98,29 +99,35 @@ describe('bookingEvent', () => {
 
 describe('availabilityEvent', () => {
   it('a helyi napot és órát időzóna nélkül adja át (a naptár az üzlet idejében fut)', () => {
-    const event = availabilityEvent(AVAILABILITY, 'block', '2026-11-23');
+    const event = availabilityEvent(AVAILABILITY, 'block', '2026-11-23', 'hu');
     expect(event.start).toBe('2026-11-24T09:00');
     expect(event.end).toBe('2026-11-24T17:00');
     expect(event.editable).toBe(true);
   });
 
   it('a beosztásban keskenyebb blokk, hogy mellette új kijelölés kezdhető legyen', () => {
-    expect(availabilityEvent(AVAILABILITY, 'block', '2026-11-23').className).toBe(
+    expect(availabilityEvent(AVAILABILITY, 'block', '2026-11-23', 'hu').className).toBe(
       AVAILABILITY_BLOCK_CLASS,
     );
-    expect(availabilityEvent(AVAILABILITY, 'background', '2026-11-23').className).toBeUndefined();
+    expect(
+      availabilityEvent(AVAILABILITY, 'background', '2026-11-23', 'hu').className,
+    ).toBeUndefined();
   });
 
   it('múltbeli nap sávja nem húzható, háttérként sem', () => {
-    expect(availabilityEvent(AVAILABILITY, 'block', '2026-11-25').editable).toBe(false);
-    expect(availabilityEvent(AVAILABILITY, 'background', '2026-11-23').editable).toBe(false);
+    expect(availabilityEvent(AVAILABILITY, 'block', '2026-11-25', 'hu').editable).toBe(false);
+    expect(availabilityEvent(AVAILABILITY, 'background', '2026-11-23', 'hu').editable).toBe(false);
   });
 });
 
 describe('timeOffEvent', () => {
   it('az indoklás a címben', () => {
-    expect(timeOffEvent(TIME_OFF, 'block').title).toBe('Távollét: Orvos');
-    expect(timeOffEvent({ ...TIME_OFF, reason: null }, 'block').title).toBe('Távollét');
+    expect(timeOffEvent(TIME_OFF, 'block', 'hu').title).toBe('Távollét: Orvos');
+    expect(timeOffEvent({ ...TIME_OFF, reason: null }, 'block', 'hu').title).toBe('Távollét');
+    expect(timeOffEvent(TIME_OFF, 'block', 'en').title).toBe('Time off: Orvos');
+    expect(availabilityEvent(AVAILABILITY, 'block', '2026-11-23', 'en').title).toBe(
+      'Working hours',
+    );
   });
 });
 
@@ -182,34 +189,44 @@ describe('hét és nap', () => {
   });
 
   it('weekLabel a hétfőtől vasárnapig tartó hetet írja ki', () => {
-    expect(weekLabel('2026-11-30')).toBe('nov. 30. – dec. 6.');
-    expect(weeksLabel('2026-11-30', 4)).toBe('nov. 30. – dec. 27.');
+    expect(weekLabel('2026-11-30', 'hu')).toBe('nov. 30. – dec. 6.');
+    expect(weeksLabel('2026-11-30', 4, 'hu')).toBe('nov. 30. – dec. 27.');
+    expect(weekLabel('2026-11-30', 'en')).toBe('30 Nov – 6 Dec');
   });
 
   it('rangeLabel', () => {
     expect(
-      rangeLabel({ date: '2026-11-24', time: '09:00' }, { date: '2026-11-24', time: '12:00' }),
+      rangeLabel(
+        { date: '2026-11-24', time: '09:00' },
+        { date: '2026-11-24', time: '12:00' },
+        'hu',
+      ),
     ).toBe('november 24., kedd, 09:00–12:00');
     expect(
-      rangeLabel({ date: '2026-11-24', time: '12:00' }, { date: '2026-11-26', time: '18:00' }),
+      rangeLabel(
+        { date: '2026-11-24', time: '12:00' },
+        { date: '2026-11-26', time: '18:00' },
+        'hu',
+      ),
     ).toBe('november 24., kedd 12:00 – november 26., csütörtök 18:00');
+    expect(dayLabel('2026-11-24', 'en')).toBe('Tuesday 24 November');
   });
 });
 
 describe('megerősítő szövegek', () => {
   it('a munkaidő napja és órái', () => {
-    expect(availabilityLabel(AVAILABILITY)).toBe('november 24., kedd, 09:00–17:00');
+    expect(availabilityLabel(AVAILABILITY, 'hu')).toBe('november 24., kedd, 09:00–17:00');
   });
 
   it('a távollét az üzlet idejében, az indoklással', () => {
-    const day = shopDate(TIME_OFF.startAt);
-    expect(timeOffLabel(TIME_OFF)).toBe(`${day}, 12:00–13:00 (Orvos)`);
+    const day = shopDate(TIME_OFF.startAt, 'hu');
+    expect(timeOffLabel(TIME_OFF, 'hu')).toBe(`${day}, 12:00–13:00 (Orvos)`);
   });
 
   it('a több napos távollétnél mindkét nap látszik', () => {
     const timeOff: TimeOff = { ...TIME_OFF, endAt: '2026-11-26T16:00:00Z', reason: null };
-    expect(timeOffLabel(timeOff)).toBe(
-      `${shopDate(timeOff.startAt)} 12:00 – ${shopDate(timeOff.endAt)} 17:00`,
+    expect(timeOffLabel(timeOff, 'hu')).toBe(
+      `${shopDate(timeOff.startAt, 'hu')} 12:00 – ${shopDate(timeOff.endAt, 'hu')} 17:00`,
     );
   });
 });

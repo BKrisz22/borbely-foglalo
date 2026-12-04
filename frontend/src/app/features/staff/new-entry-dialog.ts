@@ -10,6 +10,7 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable, map } from 'rxjs';
 
 export interface NewEntryData {
@@ -35,40 +36,41 @@ const REASON_MAX = 200;
     MatFormFieldModule,
     MatInputModule,
     MatRadioModule,
+    TranslocoPipe,
   ],
   template: `
-    <h2 mat-dialog-title>Új bejegyzés</h2>
+    <h2 mat-dialog-title>{{ 'schedule.newEntry' | transloco }}</h2>
     <mat-dialog-content>
       <p class="range">{{ data.label }}</p>
       <mat-radio-group
         class="kinds"
-        aria-label="Bejegyzés fajtája"
+        [attr.aria-label]="'schedule.entryKind' | transloco"
         [value]="kind()"
         (change)="kind.set($event.value)"
       >
-        <mat-radio-button value="availability" [disabled]="!data.sameDay"
-          >Munkaidő</mat-radio-button
-        >
-        <mat-radio-button value="timeOff"
-          >Távollét (szabadság, betegség, ügyintézés)</mat-radio-button
-        >
+        <mat-radio-button value="availability" [disabled]="!data.sameDay">
+          {{ 'staff.workingTime' | transloco }}
+        </mat-radio-button>
+        <mat-radio-button value="timeOff">
+          {{ 'schedule.timeOffKinds' | transloco }}
+        </mat-radio-button>
       </mat-radio-group>
       @if (!data.sameDay) {
-        <p class="muted">
-          Munkaidő csak egy napon belül vehető fel; több napra távollét adható meg.
-        </p>
+        <p class="muted">{{ 'schedule.sameDayOnly' | transloco }}</p>
       }
       @if (kind() === 'timeOff') {
         <mat-form-field appearance="outline" class="reason">
-          <mat-label>Indoklás (nem kötelező)</mat-label>
+          <mat-label>{{ 'schedule.reason' | transloco }}</mat-label>
           <input matInput [formControl]="reason" [maxlength]="reasonMax" />
           <mat-hint align="end">{{ reason.value.length }} / {{ reasonMax }}</mat-hint>
         </mat-form-field>
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button matButton type="button" mat-dialog-close>Mégse</button>
-      <button matButton="filled" type="button" (click)="save()">Mentés</button>
+      <button matButton type="button" mat-dialog-close>{{ 'common.cancel' | transloco }}</button>
+      <button matButton="filled" type="button" (click)="save()">
+        {{ 'common.save' | transloco }}
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
