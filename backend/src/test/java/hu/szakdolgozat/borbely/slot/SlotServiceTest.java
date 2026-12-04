@@ -1,17 +1,16 @@
 package hu.szakdolgozat.borbely.slot;
 
 import hu.szakdolgozat.borbely.barber.Barber;
-import hu.szakdolgozat.borbely.barber.BarberRepository;
+import hu.szakdolgozat.borbely.barber.BarberService;
 import hu.szakdolgozat.borbely.booking.Booking;
-import hu.szakdolgozat.borbely.booking.BookingRepository;
+import hu.szakdolgozat.borbely.booking.BookingQuery;
 import hu.szakdolgozat.borbely.booking.BookingStatus;
 import hu.szakdolgozat.borbely.common.BadRequestException;
 import hu.szakdolgozat.borbely.schedule.Availability;
-import hu.szakdolgozat.borbely.schedule.AvailabilityRepository;
 import hu.szakdolgozat.borbely.schedule.ScheduleProperties;
+import hu.szakdolgozat.borbely.schedule.ScheduleQuery;
 import hu.szakdolgozat.borbely.schedule.ScheduleTime;
 import hu.szakdolgozat.borbely.schedule.TimeOff;
-import hu.szakdolgozat.borbely.schedule.TimeOffRepository;
 import hu.szakdolgozat.borbely.serviceoffering.ServiceOffering;
 import hu.szakdolgozat.borbely.slot.dto.SlotResponse;
 import hu.szakdolgozat.borbely.user.AppUser;
@@ -29,7 +28,6 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -51,10 +49,9 @@ class SlotServiceTest {
     private static final long BEARD = 20L;          // 40 perc = 3 slot
     private static final long FULL_SERVICE = 30L;   // 240 perc = 16 slot
 
-    private final BarberRepository barbers = mock(BarberRepository.class);
-    private final AvailabilityRepository availabilities = mock(AvailabilityRepository.class);
-    private final BookingRepository bookings = mock(BookingRepository.class);
-    private final TimeOffRepository timeOffs = mock(TimeOffRepository.class);
+    private final BarberService barbers = mock(BarberService.class);
+    private final ScheduleQuery schedule = mock(ScheduleQuery.class);
+    private final BookingQuery bookings = mock(BookingQuery.class);
 
     private final List<Availability> openings = new ArrayList<>();
     private final List<Booking> booked = new ArrayList<>();
@@ -74,8 +71,8 @@ class SlotServiceTest {
         barber.addService(beard);
         barber.addService(service(FULL_SERVICE, 240));
 
-        when(barbers.findWithDetailsById(BARBER_ID)).thenReturn(Optional.of(barber));
-        when(availabilities.findByBarberIdAndWorkDateBetweenOrderByWorkDateAscStartTimeAsc(eq(BARBER_ID), any(), any()))
+        when(barbers.requireActive(BARBER_ID)).thenReturn(barber);
+        when(schedule.availabilityBetween(eq(BARBER_ID), any(), any()))
                 .thenAnswer(call -> {
                     LocalDate from = call.getArgument(1);
                     LocalDate to = call.getArgument(2);
@@ -83,12 +80,12 @@ class SlotServiceTest {
                             .filter(a -> !a.getWorkDate().isBefore(from) && !a.getWorkDate().isAfter(to))
                             .toList();
                 });
-        when(bookings.findActiveOverlapping(eq(BARBER_ID), any(), any()))
+        when(bookings.activeOverlapping(eq(BARBER_ID), any(), any()))
                 .thenAnswer(call -> booked.stream()
                         .filter(b -> b.getStatus() != BookingStatus.CANCELLED)
                         .filter(b -> overlaps(b.getStartAt(), b.getEndAt(), call.getArgument(1), call.getArgument(2)))
                         .toList());
-        when(timeOffs.findOverlapping(eq(BARBER_ID), any(), any()))
+        when(schedule.timeOffsOverlapping(eq(BARBER_ID), any(), any()))
                 .thenAnswer(call -> absences.stream()
                         .filter(t -> overlaps(t.getStartAt(), t.getEndAt(), call.getArgument(1), call.getArgument(2)))
                         .toList());
@@ -226,7 +223,7 @@ class SlotServiceTest {
     private SlotService at(String localDateTime) {
         Clock clock = Clock.fixed(LocalDateTime.parse(localDateTime).atZone(BUDAPEST).toInstant(), ZoneOffset.UTC);
         ScheduleProperties properties = new ScheduleProperties(BUDAPEST, 30);
-        return new SlotService(barbers, availabilities, bookings, timeOffs, new SlidingWindowSlotFinder(),
+        return new SlotService(barbers, schedule, bookings, new SlidingWindowSlotFinder(),
                 new ScheduleTime(clock, properties), properties);
     }
 

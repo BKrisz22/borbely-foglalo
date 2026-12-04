@@ -1,17 +1,15 @@
 package hu.szakdolgozat.borbely.slot;
 
 import hu.szakdolgozat.borbely.barber.Barber;
-import hu.szakdolgozat.borbely.barber.BarberRepository;
+import hu.szakdolgozat.borbely.barber.BarberService;
 import hu.szakdolgozat.borbely.booking.Booking;
-import hu.szakdolgozat.borbely.booking.BookingRepository;
+import hu.szakdolgozat.borbely.booking.BookingQuery;
 import hu.szakdolgozat.borbely.common.BadRequestException;
-import hu.szakdolgozat.borbely.common.NotFoundException;
 import hu.szakdolgozat.borbely.schedule.Availability;
-import hu.szakdolgozat.borbely.schedule.AvailabilityRepository;
 import hu.szakdolgozat.borbely.schedule.ScheduleProperties;
+import hu.szakdolgozat.borbely.schedule.ScheduleQuery;
 import hu.szakdolgozat.borbely.schedule.ScheduleTime;
 import hu.szakdolgozat.borbely.schedule.TimeOff;
-import hu.szakdolgozat.borbely.schedule.TimeOffRepository;
 import hu.szakdolgozat.borbely.serviceoffering.ServiceOffering;
 import hu.szakdolgozat.borbely.slot.dto.SlotResponse;
 import org.springframework.stereotype.Service;
@@ -42,21 +40,18 @@ import java.util.stream.Collectors;
 @Service
 public class SlotService {
 
-    private final BarberRepository barbers;
-    private final AvailabilityRepository availabilities;
-    private final BookingRepository bookings;
-    private final TimeOffRepository timeOffs;
+    private final BarberService barbers;
+    private final ScheduleQuery schedule;
+    private final BookingQuery bookings;
     private final SlotFinder finder;
     private final ScheduleTime time;
     private final ScheduleProperties properties;
 
-    public SlotService(BarberRepository barbers, AvailabilityRepository availabilities, BookingRepository bookings,
-                       TimeOffRepository timeOffs, SlotFinder finder, ScheduleTime time,
-                       ScheduleProperties properties) {
+    public SlotService(BarberService barbers, ScheduleQuery schedule, BookingQuery bookings, SlotFinder finder,
+                       ScheduleTime time, ScheduleProperties properties) {
         this.barbers = barbers;
-        this.availabilities = availabilities;
+        this.schedule = schedule;
         this.bookings = bookings;
-        this.timeOffs = timeOffs;
         this.finder = finder;
         this.time = time;
         this.properties = properties;
@@ -65,7 +60,7 @@ public class SlotService {
     /** Egy nap foglalható kezdőpontjai egy szolgáltatáshoz, időrendben. */
     @Transactional(readOnly = true)
     public List<SlotResponse> findSlots(Long barberId, Long serviceId, LocalDate date) {
-        Barber barber = requireActiveBarber(barberId);
+        Barber barber = barbers.requireActive(barberId);
         ServiceOffering service = requireOffered(barber, serviceId);
         LocalDate today = time.today();
         if (date.isBefore(today) || date.isAfter(lastBookableDay(today))) {
@@ -84,7 +79,7 @@ public class SlotService {
     @Transactional(readOnly = true)
     public List<LocalDate> findAvailableDays(Long barberId, Long serviceId, LocalDate from, LocalDate to) {
         ScheduleTime.requireValidRange(from, to);
-        Barber barber = requireActiveBarber(barberId);
+        Barber barber = barbers.requireActive(barberId);
         ServiceOffering service = requireOffered(barber, serviceId);
         LocalDate today = time.today();
         LocalDate first = from.isBefore(today) ? today : from;
@@ -172,12 +167,12 @@ public class SlotService {
     private Window load(Long barberId, LocalDate first, LocalDate last) {
         Instant from = time.startOfDay(first);
         Instant to = time.startOfDay(last.plusDays(1));
-        Map<LocalDate, List<Availability>> availability = availabilities
-                .findByBarberIdAndWorkDateBetweenOrderByWorkDateAscStartTimeAsc(barberId, first, last).stream()
+        Map<LocalDate, List<Availability>> availability = schedule
+                .availabilityBetween(barberId, first, last).stream()
                 .collect(Collectors.groupingBy(Availability::getWorkDate));
         return new Window(availability,
-                bookings.findActiveOverlapping(barberId, from, to),
-                timeOffs.findOverlapping(barberId, from, to));
+                bookings.activeOverlapping(barberId, from, to),
+                schedule.timeOffsOverlapping(barberId, from, to));
     }
 
     /** A vendég legkorábban ennyi idő múlva kezdődő időpontot foglalhat: most + a borbély foglalási határideje. */
@@ -187,13 +182,6 @@ public class SlotService {
 
     private LocalDate lastBookableDay(LocalDate today) {
         return today.plusDays(properties.bookingHorizonDays());
-    }
-
-    /** A kikapcsolt borbély a vendégnek nem létezik, ahogy a nyilvános borbélylistában sem. */
-    public Barber requireActiveBarber(Long barberId) {
-        return barbers.findWithDetailsById(barberId)
-                .filter(Barber::isActive)
-                .orElseThrow(() -> new NotFoundException("barber.notFound", barberId));
     }
 
     /** A borbély által vállalt, aktív szolgáltatás; ha nincs ilyen, 400. */

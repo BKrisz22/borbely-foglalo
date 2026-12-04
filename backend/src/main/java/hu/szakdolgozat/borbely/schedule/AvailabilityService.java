@@ -2,7 +2,7 @@ package hu.szakdolgozat.borbely.schedule;
 
 import hu.szakdolgozat.borbely.barber.Barber;
 import hu.szakdolgozat.borbely.booking.Booking;
-import hu.szakdolgozat.borbely.booking.BookingRepository;
+import hu.szakdolgozat.borbely.booking.BookingQuery;
 import hu.szakdolgozat.borbely.common.BadRequestException;
 import hu.szakdolgozat.borbely.common.ConflictException;
 import hu.szakdolgozat.borbely.common.NotFoundException;
@@ -39,11 +39,11 @@ public class AvailabilityService {
             Comparator.comparing(AvailabilitySlotRequest::workDate).thenComparing(AvailabilitySlotRequest::startTime);
 
     private final AvailabilityRepository availabilities;
-    private final BookingRepository bookings;
+    private final BookingQuery bookings;
     private final ScheduleAccess access;
     private final ScheduleTime time;
 
-    public AvailabilityService(AvailabilityRepository availabilities, BookingRepository bookings,
+    public AvailabilityService(AvailabilityRepository availabilities, BookingQuery bookings,
                                ScheduleAccess access, ScheduleTime time) {
         this.availabilities = availabilities;
         this.bookings = bookings;
@@ -185,7 +185,7 @@ public class AvailabilityService {
 
     /** A sávba eső, nem lemondott foglalások. */
     private List<Booking> bookingsIn(Availability slot) {
-        return bookings.findActiveOverlapping(
+        return bookings.activeOverlapping(
                 slot.getBarber().getId(),
                 time.toInstant(slot.getWorkDate(), slot.getStartTime()),
                 time.toInstant(slot.getWorkDate(), slot.getEndTime()));

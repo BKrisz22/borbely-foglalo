@@ -12,10 +12,10 @@ import hu.szakdolgozat.borbely.common.ForbiddenException;
 import hu.szakdolgozat.borbely.common.NotFoundException;
 import hu.szakdolgozat.borbely.security.CurrentUser;
 import hu.szakdolgozat.borbely.serviceoffering.ServiceOffering;
-import hu.szakdolgozat.borbely.serviceoffering.ServiceOfferingRepository;
+import hu.szakdolgozat.borbely.serviceoffering.ServiceOfferingService;
 import hu.szakdolgozat.borbely.user.AppUser;
-import hu.szakdolgozat.borbely.user.AppUserRepository;
 import hu.szakdolgozat.borbely.user.Role;
+import hu.szakdolgozat.borbely.user.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +25,7 @@ import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -38,13 +39,13 @@ public class BarberService {
     private static final Locale HUNGARIAN = Locale.of("hu", "HU");
 
     private final BarberRepository barbers;
-    private final AppUserRepository users;
-    private final ServiceOfferingRepository serviceOfferings;
+    private final UserService users;
+    private final ServiceOfferingService serviceOfferings;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
-    public BarberService(BarberRepository barbers, AppUserRepository users,
-                         ServiceOfferingRepository serviceOfferings, PasswordEncoder passwordEncoder,
+    public BarberService(BarberRepository barbers, UserService users,
+                         ServiceOfferingService serviceOfferings, PasswordEncoder passwordEncoder,
                          Clock clock) {
         this.barbers = barbers;
         this.users = users;
@@ -164,6 +165,24 @@ public class BarberService {
                 .filter(barber -> serviceId == null || offers(barber, serviceId))
                 .sorted(Comparator.comparing((Barber barber) -> barber.getUser().getFullName(), collator))
                 .toList();
+    }
+
+    /** A borbély a felhasználóval és a szolgáltatásokkal; a kikapcsolt borbély kívülről nem létezik (404). */
+    public Barber requireActive(Long id) {
+        return barbers.findWithDetailsById(id)
+                .filter(Barber::isActive)
+                .orElseThrow(() -> new NotFoundException("barber.notFound", id));
+    }
+
+    /** A borbély, akár kikapcsolt is; ha nincs ilyen, 404. */
+    public Barber require(Long id) {
+        return barbers.findById(id)
+                .orElseThrow(() -> new NotFoundException("barber.notFound", id));
+    }
+
+    /** A felhasználóhoz tartozó borbélyprofil, ha van. */
+    public Optional<Barber> findByUserId(Long userId) {
+        return barbers.findByUserId(userId);
     }
 
     private Barber find(Long id) {

@@ -1,7 +1,7 @@
 package hu.szakdolgozat.borbely.booking;
 
 import hu.szakdolgozat.borbely.barber.Barber;
-import hu.szakdolgozat.borbely.barber.BarberRepository;
+import hu.szakdolgozat.borbely.barber.BarberService;
 import hu.szakdolgozat.borbely.booking.dto.BookingCreateRequest;
 import hu.szakdolgozat.borbely.booking.dto.BookingResponse;
 import hu.szakdolgozat.borbely.common.BadRequestException;
@@ -13,8 +13,8 @@ import hu.szakdolgozat.borbely.security.CurrentUser;
 import hu.szakdolgozat.borbely.serviceoffering.ServiceOffering;
 import hu.szakdolgozat.borbely.slot.SlotService;
 import hu.szakdolgozat.borbely.user.AppUser;
-import hu.szakdolgozat.borbely.user.AppUserRepository;
 import hu.szakdolgozat.borbely.user.Role;
+import hu.szakdolgozat.borbely.user.UserService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,13 +45,13 @@ import java.util.function.Consumer;
 public class BookingService {
 
     private final BookingRepository bookings;
-    private final AppUserRepository users;
-    private final BarberRepository barbers;
+    private final UserService users;
+    private final BarberService barbers;
     private final SlotService slots;
     private final ScheduleTime time;
     private final BookingProperties properties;
 
-    public BookingService(BookingRepository bookings, AppUserRepository users, BarberRepository barbers,
+    public BookingService(BookingRepository bookings, UserService users, BarberService barbers,
                           SlotService slots, ScheduleTime time, BookingProperties properties) {
         this.bookings = bookings;
         this.users = users;
@@ -78,7 +78,7 @@ public class BookingService {
             }
         }
 
-        Barber barber = slots.requireActiveBarber(request.barberId());
+        Barber barber = barbers.requireActive(request.barberId());
         if (!byCustomer && !actor.isOwner()
                 && !barber.getUser().getId().equals(requireActor(actorId))) {
             throw new ForbiddenException("booking.barberOnlyOwnCalendar");

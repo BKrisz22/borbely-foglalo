@@ -6,7 +6,7 @@ import hu.szakdolgozat.borbely.auth.dto.LoginRequest;
 import hu.szakdolgozat.borbely.auth.dto.RegisterRequest;
 import hu.szakdolgozat.borbely.auth.dto.UserResponse;
 import hu.szakdolgozat.borbely.barber.Barber;
-import hu.szakdolgozat.borbely.barber.BarberRepository;
+import hu.szakdolgozat.borbely.barber.BarberService;
 import hu.szakdolgozat.borbely.common.BadRequestException;
 import hu.szakdolgozat.borbely.common.ConflictException;
 import hu.szakdolgozat.borbely.common.NotFoundException;
@@ -36,12 +36,12 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
-    private final BarberRepository barbers;
+    private final BarberService barbers;
     private final Clock clock;
 
     public AuthService(AppUserRepository users, PasswordEncoder passwordEncoder,
                        AuthenticationManager authenticationManager, TokenService tokenService,
-                       BarberRepository barbers, Clock clock) {
+                       BarberService barbers, Clock clock) {
         this.users = users;
         this.clock = clock;
         this.barbers = barbers;

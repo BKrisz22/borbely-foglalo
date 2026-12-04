@@ -1,7 +1,7 @@
 package hu.szakdolgozat.borbely.schedule;
 
 import hu.szakdolgozat.borbely.barber.Barber;
-import hu.szakdolgozat.borbely.booking.BookingRepository;
+import hu.szakdolgozat.borbely.booking.BookingQuery;
 import hu.szakdolgozat.borbely.common.BadRequestException;
 import hu.szakdolgozat.borbely.common.ConflictException;
 import hu.szakdolgozat.borbely.common.NotFoundException;
@@ -26,11 +26,11 @@ public class TimeOffService {
     private static final long QUARTER_HOUR_SECONDS = 15 * 60;
 
     private final TimeOffRepository timeOffs;
-    private final BookingRepository bookings;
+    private final BookingQuery bookings;
     private final ScheduleAccess access;
     private final ScheduleTime time;
 
-    public TimeOffService(TimeOffRepository timeOffs, BookingRepository bookings,
+    public TimeOffService(TimeOffRepository timeOffs, BookingQuery bookings,
                           ScheduleAccess access, ScheduleTime time) {
         this.timeOffs = timeOffs;
         this.bookings = bookings;
@@ -66,7 +66,7 @@ public class TimeOffService {
         if (!timeOffs.findOverlapping(barberId, start, end).isEmpty()) {
             throw new ConflictException("timeOff.overlapsExisting");
         }
-        int count = bookings.findActiveOverlapping(barberId, start, end).size();
+        int count = bookings.activeOverlapping(barberId, start, end).size();
         if (count > 0) {
             throw new ConflictException("timeOff.hasBookings", count);
         }

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * A szolgáltatások üzleti logikája: létrehozás, módosítás és kikapcsolás,
@@ -28,6 +29,11 @@ public class ServiceOfferingService {
                 ? repository.findAllByOrderByNameAsc()
                 : repository.findAllByActiveTrueOrderByNameAsc();
         return services.stream().map(ServiceOfferingResponse::from).toList();
+    }
+
+    /** A megadott azonosítójú szolgáltatások (a nem létezők kimaradnak). */
+    public List<ServiceOffering> findAllById(Set<Long> ids) {
+        return repository.findAllById(ids);
     }
 
     @Transactional(readOnly = true)

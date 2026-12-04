@@ -1,9 +1,8 @@
 package hu.szakdolgozat.borbely.schedule;
 
 import hu.szakdolgozat.borbely.barber.Barber;
-import hu.szakdolgozat.borbely.barber.BarberRepository;
+import hu.szakdolgozat.borbely.barber.BarberService;
 import hu.szakdolgozat.borbely.common.ForbiddenException;
-import hu.szakdolgozat.borbely.common.NotFoundException;
 import hu.szakdolgozat.borbely.security.CurrentUser;
 import org.springframework.stereotype.Component;
 
@@ -15,16 +14,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class ScheduleAccess {
 
-    private final BarberRepository barbers;
+    private final BarberService barbers;
 
-    public ScheduleAccess(BarberRepository barbers) {
+    public ScheduleAccess(BarberService barbers) {
         this.barbers = barbers;
     }
 
     /** Visszaadja a borbélyt, ha a bejelentkezett felhasználó kezelheti a beosztását; különben 403. */
     public Barber requireManageable(Long barberId, CurrentUser actor) {
-        Barber barber = barbers.findById(barberId)
-                .orElseThrow(() -> new NotFoundException("barber.notFound", barberId));
+        Barber barber = barbers.require(barberId);
         if (actor.isOwner()) {
             return barber;
         }
