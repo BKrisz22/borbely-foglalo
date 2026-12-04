@@ -8,7 +8,7 @@ import {
   TimeOff,
 } from '../../core/api/api.models';
 import { addDays, fromIsoDate, toIsoDate } from '../../core/time/local-date';
-import { shopOffset } from '../../core/time/shop-time';
+import { shopDate, shopOffset, shopTime } from '../../core/time/shop-time';
 import { STATUS_LABELS } from '../my-bookings/booking-view';
 
 /**
@@ -195,6 +195,25 @@ export function rangeLabel(start: WallClock, end: WallClock): string {
   return start.date === end.date
     ? `${dayLabel(start.date)}, ${start.time}–${end.time}`
     : `${dayLabel(start.date)} ${start.time} – ${dayLabel(end.date)} ${end.time}`;
+}
+
+/** Egy munkaidő-sáv a megerősítő ablakhoz: "november 24., kedd, 09:00–12:00". */
+export function availabilityLabel(slot: Availability): string {
+  return rangeLabel(
+    { date: slot.workDate, time: hhmm(slot.startTime) },
+    { date: slot.workDate, time: hhmm(slot.endTime) },
+  );
+}
+
+/** Egy távollét a megerősítő ablakhoz, az üzlet idejében, az indoklással: "2026. november 24., kedd, 12:00–14:00 (orvos)". */
+export function timeOffLabel(timeOff: TimeOff): string {
+  const startDate = shopDate(timeOff.startAt);
+  const endDate = shopDate(timeOff.endAt);
+  const range =
+    startDate === endDate
+      ? `${startDate}, ${shopTime(timeOff.startAt)}–${shopTime(timeOff.endAt)}`
+      : `${startDate} ${shopTime(timeOff.startAt)} – ${endDate} ${shopTime(timeOff.endAt)}`;
+  return range + (timeOff.reason ? ` (${timeOff.reason})` : '');
 }
 
 /** Mit tehet a személyzet egy foglalással: kezdés előtt lemondhatja, utána lezárhatja. */

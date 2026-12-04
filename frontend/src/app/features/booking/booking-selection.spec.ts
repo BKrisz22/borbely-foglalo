@@ -1,12 +1,19 @@
+import { registerLocaleData } from '@angular/common';
+import localeHu from '@angular/common/locales/hu';
 import { convertToParamMap } from '@angular/router';
 
-import { Slot } from '../../core/api/api.models';
+import { ServiceOffering, Slot } from '../../core/api/api.models';
 import {
+  BookingSelection,
   addMinutesToTime,
   groupSlots,
   readPendingSelection,
   sameInstant,
+  serviceSummary,
+  timeSummary,
 } from './booking-selection';
+
+registerLocaleData(localeHu);
 
 const slot = (time: string): Slot => ({ startAt: `2026-12-01T${time}:00+01:00`, time });
 
@@ -91,5 +98,31 @@ describe('sameInstant', () => {
     expect(sameInstant('2026-12-01T08:00:00Z', '2026-12-01T09:00:00+01:00')).toBe(true);
     expect(sameInstant('2026-12-01T08:00:00Z', '2026-12-01T08:15:00Z')).toBe(false);
     expect(sameInstant('nem dátum', 'nem dátum')).toBe(false);
+  });
+});
+
+describe('összefoglalók', () => {
+  const haircut: ServiceOffering = {
+    id: 1,
+    name: 'Hajvágás',
+    description: null,
+    durationMinutes: 30,
+    priceHuf: 6500,
+    active: true,
+  };
+
+  it('a szolgáltatás neve, időtartama és ára', () => {
+    expect(serviceSummary(haircut, 'hu')).toMatch(/^Hajvágás · 30 perc · 6\s?500\sFt$/);
+  });
+
+  it('a nap és az időpont a szolgáltatás végével', () => {
+    const selection: BookingSelection = {
+      service: haircut,
+      barber: { id: 2, fullName: 'Kovács Péter', bio: null, services: [] },
+      date: new Date(2026, 11, 1),
+      slot: slot('09:00'),
+      end: '09:30',
+    };
+    expect(timeSummary(selection, 'hu')).toBe('2026. december 1., kedd, 09:00–09:30');
   });
 });

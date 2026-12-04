@@ -13,7 +13,7 @@
       <mat-card-content>
         <mat-icon class="done-icon" aria-hidden="true">check_circle</mat-icon>
         <h2 class="done-title">Sikeres foglalás</h2>
-        @if (selection(); as sel) {
+        @if (flow.selection(); as sel) {
           <p class="done-text">
             {{ sel.service.name }} – {{ sel.barber.fullName }}<br />
             {{ sel.date | date: 'fullDate' }}, {{ sel.slot.time }}–{{ sel.end }}
@@ -33,13 +33,13 @@
       </mat-card-content>
     </mat-card>
   } @else {
-    @if (error(); as message) {
+    @if (flow.error(); as message) {
       <div class="form-error" role="alert">
         <mat-icon>error</mat-icon>
         <span>{{ message }}</span>
       </div>
     }
-    @if (notice(); as message) {
+    @if (flow.notice(); as message) {
       <div class="form-info" role="status">
         <mat-icon>info</mat-icon>
         <span>{{ message }}</span>
@@ -48,20 +48,20 @@
 
     <div class="steps">
       <!-- 1. Szolgáltatás -->
-      <section class="step" [class.active]="step() === 0">
+      <section class="step" [class.active]="flow.step() === 0">
         <app-step-header
           [index]="0"
           title="Szolgáltatás"
           [state]="stateOf(0)"
           [summary]="serviceSummary()"
-          (edit)="editStep(0)"
+          (edit)="flow.editStep(0)"
         />
-        @if (step() === 0) {
+        @if (flow.step() === 0) {
           <div class="step-body">
-            @if (services(); as list) {
+            @if (flow.services(); as list) {
               <div class="choices">
                 @for (item of list; track item.id) {
-                  <button type="button" class="choice" (click)="selectService(item)">
+                  <button type="button" class="choice" (click)="flow.selectService(item)">
                     <span class="choice-title">{{ item.name }}</span>
                     <span class="choice-meta">
                       {{ item.durationMinutes }} perc ·
@@ -83,20 +83,20 @@
       </section>
 
       <!-- 2. Borbély -->
-      <section class="step" [class.active]="step() === 1">
+      <section class="step" [class.active]="flow.step() === 1">
         <app-step-header
           [index]="1"
           title="Borbély"
           [state]="stateOf(1)"
           [summary]="barberSummary()"
-          (edit)="editStep(1)"
+          (edit)="flow.editStep(1)"
         />
-        @if (step() === 1) {
+        @if (flow.step() === 1) {
           <div class="step-body">
-            @if (barbers(); as list) {
+            @if (flow.barbers(); as list) {
               <div class="choices">
                 @for (item of list; track item.id) {
-                  <button type="button" class="choice choice-row" (click)="selectBarber(item)">
+                  <button type="button" class="choice choice-row" (click)="flow.selectBarber(item)">
                     <span class="avatar" aria-hidden="true">{{ initials(item.fullName) }}</span>
                     <span class="choice-text">
                       <span class="choice-title">{{ item.fullName }}</span>
@@ -121,34 +121,34 @@
       </section>
 
       <!-- 3. Nap és időpont -->
-      <section class="step" [class.active]="step() === 2">
+      <section class="step" [class.active]="flow.step() === 2">
         <app-step-header
           [index]="2"
           title="Időpont"
           [state]="stateOf(2)"
           [summary]="timeSummary()"
-          (edit)="editStep(2)"
+          (edit)="flow.editStep(2)"
         />
-        @if (step() === 2) {
+        @if (flow.step() === 2) {
           <div class="step-body">
-            @if (availableDays(); as days) {
+            @if (flow.availableDays(); as days) {
               @if (days.size > 0) {
                 <div class="time-picker">
                   <mat-card appearance="outlined" class="calendar-card">
                     <mat-calendar
-                      [selected]="date()"
-                      [startAt]="date()"
-                      [minDate]="today"
-                      [maxDate]="lastDay"
-                      [dateFilter]="dateFilter()"
-                      (selectedChange)="selectDate($event)"
+                      [selected]="flow.date()"
+                      [startAt]="flow.date()"
+                      [minDate]="flow.today"
+                      [maxDate]="flow.lastDay"
+                      [dateFilter]="flow.dateFilter()"
+                      (selectedChange)="flow.selectDate($event)"
                     />
                   </mat-card>
                   <div>
-                    @if (date(); as day) {
+                    @if (flow.date(); as day) {
                       <h3 class="slots-title">{{ day | date: 'fullDate' }}</h3>
-                      @if (slots()) {
-                        @for (group of slotGroups(); track group.label) {
+                      @if (flow.slots()) {
+                        @for (group of flow.slotGroups(); track group.label) {
                           <div class="slot-group">
                             <span class="slot-group-label">{{ group.label }}</span>
                             <div class="slot-buttons">
@@ -156,7 +156,7 @@
                                 <button
                                   matButton="outlined"
                                   type="button"
-                                  (click)="selectSlot(item)"
+                                  (click)="flow.selectSlot(item)"
                                 >
                                   {{ item.time }}
                                 </button>
@@ -188,10 +188,10 @@
       </section>
 
       <!-- 4. Összegzés -->
-      <section class="step" [class.active]="step() === 3">
+      <section class="step" [class.active]="flow.step() === 3">
         <app-step-header [index]="3" title="Összegzés" [state]="stateOf(3)" [editable]="false" />
-        @if (step() === 3) {
-          @if (selection(); as sel) {
+        @if (flow.step() === 3) {
+          @if (flow.selection(); as sel) {
             <div class="step-body">
               <dl class="summary">
                 <dt>Szolgáltatás</dt>
@@ -227,28 +227,7 @@
                 </div>
               } @else {
                 @if (isStaff()) {
-                  <mat-form-field class="customer-field">
-                    <mat-label>Vendég</mat-label>
-                    <input
-                      matInput
-                      [formControl]="customerQuery"
-                      [matAutocomplete]="customerList"
-                      placeholder="Név vagy e-mail-cím"
-                    />
-                    <mat-icon matSuffix>search</mat-icon>
-                    <mat-autocomplete
-                      #customerList="matAutocomplete"
-                      [displayWith]="customerLabel"
-                      (optionSelected)="selectCustomer($event)"
-                    >
-                      @for (item of customerResults(); track item.id) {
-                        <mat-option [value]="item"
-                          >{{ item.fullName }} · {{ item.email }}</mat-option
-                        >
-                      }
-                    </mat-autocomplete>
-                    <mat-hint>Legalább 2 karakter. Csak regisztrált vendég választható.</mat-hint>
-                  </mat-form-field>
+                  <app-customer-picker [(customer)]="customer" />
                 } @else {
                   <p class="muted">
                     Lemondani legkésőbb {{ cancelDeadlineHours }} órával a kezdés előtt lehet.

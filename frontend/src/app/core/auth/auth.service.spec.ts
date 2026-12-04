@@ -5,7 +5,8 @@ import { provideRouter } from '@angular/router';
 
 import { AuthResponse, User } from '../api/api.models';
 import { Notifier } from '../ui/notifier';
-import { AUTH_STORAGE, AuthService, SESSION_KEY } from './auth.service';
+import { AuthService } from './auth.service';
+import { AUTH_STORAGE, SESSION_KEY } from './session-store';
 
 const CUSTOMER: User = {
   id: 7,

@@ -3,14 +3,7 @@
     <h1 class="page-title">Beosztás</h1>
     <div class="actions">
       <app-barber-picker />
-      <button matButton="tonal" type="button" [disabled]="!canCopy()" (click)="copyPreviousWeek()">
-        <mat-icon>content_copy</mat-icon>
-        Előző hét másolása
-      </button>
-      <button matButton="tonal" type="button" [disabled]="!canCopy()" (click)="repeatWeek()">
-        <mat-icon>repeat</mat-icon>
-        Ismétlés {{ repeatWeeks }} hétre
-      </button>
+      <app-week-copy [week]="visibleWeek()" [barberId]="context.barberId()" (changed)="refresh()" />
     </div>
   </div>
 

@@ -1,6 +1,4 @@
-import { DOCUMENT } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { DestroyRef, Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, map, tap } from 'rxjs';
 
@@ -12,46 +10,31 @@ import {
   Role,
   User,
 } from '../api/api.models';
+import { AuthApi } from '../api/auth-api';
 import { Notifier } from '../ui/notifier';
 import { isSafeReturnUrl } from './return-url';
-
-/** Ahol a munkamenet a böngészőben megmarad; tesztben kicserélhető. */
-export const AUTH_STORAGE = new InjectionToken<Storage>('AUTH_STORAGE', {
-  providedIn: 'root',
-  factory: () => localStorage,
-});
-
-export const SESSION_KEY = 'borbely.session';
-
-/** A lejárat előtt ennyivel már lejártnak tekintjük a tokent (óraeltérés, hálózati késés). */
-const EXPIRY_MARGIN_MS = 30_000;
-/** A setTimeout legnagyobb késleltetése (kb. 24,8 nap). */
-const MAX_TIMER_MS = 2_147_483_647;
-
-interface Session {
-  token: string;
-  expiresAt: string;
-  user: User;
-}
+import { Session, isExpired } from './session';
+import { SessionStore } from './session-store';
+import { SessionTimer } from './session-timer';
 
 /**
  * A bejelentkezett felhasználó állapota. A backend állapotmentes: belépéskor 1 órás JWT-t ad,
- * frissítőtoken nincs. A tokent a localStorage őrzi, így oldalfrissítés és új lap után is
- * megmarad; a lejáratkor (vagy ha a szerver 401-gyel utasít el egy tokenes kérést) a
- * munkamenet megszűnik, és a felhasználó a belépőoldalra kerül.
+ * frissítőtoken nincs. A munkamenetet a {@link SessionStore} őrzi a böngészőben, a lejáratot a
+ * {@link SessionTimer} figyeli; a lejáratkor (vagy ha a szerver 401-gyel utasít el egy tokenes
+ * kérést) a munkamenet megszűnik, és a felhasználó a belépőoldalra kerül.
  *
  * Az állapot signalokban van, így a felület (zóna nélküli változásérzékelés mellett is)
  * magától frissül belépéskor és kilépéskor.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(AuthApi);
   private readonly router = inject(Router);
-  private readonly storage = inject(AUTH_STORAGE);
+  private readonly store = inject(SessionStore);
+  private readonly timer = inject(SessionTimer);
   private readonly notifier = inject(Notifier);
 
-  private readonly session = signal<Session | null>(this.restore());
-  private expiryTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly session = signal<Session | null>(this.store.load());
 
   readonly user = computed(() => this.session()?.user ?? null);
   readonly role = computed<Role | null>(() => this.user()?.role ?? null);
@@ -59,20 +42,8 @@ export class AuthService {
 
   constructor() {
     this.scheduleExpiry();
-
     // Egy másik lapon történt be- vagy kilépés.
-    const view = inject(DOCUMENT).defaultView;
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === SESSION_KEY) {
-        this.reloadFromStorage();
-      }
-    };
-    view?.addEventListener('storage', onStorage);
-
-    inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.expiryTimer);
-      view?.removeEventListener('storage', onStorage);
-    });
+    this.store.onChange(() => this.reloadFromStorage());
   }
 
   /** Az érvényes token, vagy null, ha nincs belépve (vagy a token lejárt). */
@@ -82,21 +53,17 @@ export class AuthService {
   }
 
   login(request: LoginRequest): Observable<User> {
-    return this.http
-      .post<AuthResponse>('/api/auth/login', request)
-      .pipe(map((response) => this.start(response)));
+    return this.api.login(request).pipe(map((response) => this.start(response)));
   }
 
   /** A regisztráció rögtön be is léptet (a backend tokent ad vissza). */
   register(request: RegisterRequest): Observable<User> {
-    return this.http
-      .post<AuthResponse>('/api/auth/register', request)
-      .pipe(map((response) => this.start(response)));
+    return this.api.register(request).pipe(map((response) => this.start(response)));
   }
 
   changePassword(request: ChangePasswordRequest): Observable<void> {
-    return this.http
-      .put<void>('/api/auth/password', request)
+    return this.api
+      .changePassword(request)
       .pipe(tap(() => this.patchUser({ mustChangePassword: false })));
   }
 
@@ -108,7 +75,7 @@ export class AuthService {
     if (!this.token()) {
       return;
     }
-    this.http.get<User>('/api/auth/me').subscribe({
+    this.api.me().subscribe({
       next: (user) => this.patchUser(user),
       error: () => {
         // A 401-et az interceptor kezeli; más hibánál marad a tárolt adat.
@@ -162,44 +129,19 @@ export class AuthService {
 
   private persist(session: Session): void {
     this.session.set(session);
-    try {
-      this.storage.setItem(SESSION_KEY, JSON.stringify(session));
-    } catch {
-      // Tiltott vagy betelt tároló: a munkamenet csak ebben a lapban él.
-    }
+    this.store.save(session);
     this.scheduleExpiry();
   }
 
   private clear(): void {
     this.session.set(null);
-    try {
-      this.storage.removeItem(SESSION_KEY);
-    } catch {
-      // Lásd persist().
-    }
+    this.store.remove();
     this.scheduleExpiry();
-  }
-
-  private restore(): Session | null {
-    try {
-      const raw = this.storage.getItem(SESSION_KEY);
-      if (!raw) {
-        return null;
-      }
-      const session = JSON.parse(raw) as Partial<Session> | null;
-      if (!session?.token || !session.user || !session.expiresAt || isExpired(session as Session)) {
-        this.storage.removeItem(SESSION_KEY);
-        return null;
-      }
-      return session as Session;
-    } catch {
-      return null;
-    }
   }
 
   private reloadFromStorage(): void {
     const previous = this.user();
-    this.session.set(this.restore());
+    this.session.set(this.store.load());
     this.scheduleExpiry();
     const current = this.user();
     if (previous && !current) {
@@ -210,30 +152,6 @@ export class AuthService {
   }
 
   private scheduleExpiry(): void {
-    clearTimeout(this.expiryTimer);
-    this.expiryTimer = undefined;
-    const session = this.session();
-    if (!session) {
-      return;
-    }
-    const delay = expiresAtMs(session) - EXPIRY_MARGIN_MS - Date.now();
-    this.expiryTimer = setTimeout(
-      () => this.sessionExpired(),
-      Math.min(Math.max(delay, 0), MAX_TIMER_MS),
-    );
+    this.timer.schedule(this.session(), () => this.sessionExpired());
   }
-}
-
-function expiresAtMs(session: Session): number {
-  const value: unknown = session.expiresAt;
-  if (typeof value === 'number') {
-    // Ha a szerver epoch-másodpercként küldené.
-    return value * 1000;
-  }
-  return typeof value === 'string' ? Date.parse(value) : Number.NaN;
-}
-
-function isExpired(session: Session): boolean {
-  const expiresAt = expiresAtMs(session);
-  return Number.isNaN(expiresAt) || expiresAt - EXPIRY_MARGIN_MS <= Date.now();
 }

@@ -1,6 +1,8 @@
 import { Availability, Booking, BookingStatus, TimeOff } from '../../core/api/api.models';
+import { shopDate } from '../../core/time/shop-time';
 import {
   availabilityEvent,
+  availabilityLabel,
   availabilityRequest,
   bookingEvent,
   entryOf,
@@ -12,6 +14,7 @@ import {
   weeksLabel,
   staffActions,
   timeOffEvent,
+  timeOffLabel,
   wallClock,
   withShopOffset,
 } from './calendar-events';
@@ -164,6 +167,24 @@ describe('hét és nap', () => {
     expect(
       rangeLabel({ date: '2026-11-24', time: '12:00' }, { date: '2026-11-26', time: '18:00' }),
     ).toBe('november 24., kedd 12:00 – november 26., csütörtök 18:00');
+  });
+});
+
+describe('megerősítő szövegek', () => {
+  it('a munkaidő napja és órái', () => {
+    expect(availabilityLabel(AVAILABILITY)).toBe('november 24., kedd, 09:00–17:00');
+  });
+
+  it('a távollét az üzlet idejében, az indoklással', () => {
+    const day = shopDate(TIME_OFF.startAt);
+    expect(timeOffLabel(TIME_OFF)).toBe(`${day}, 12:00–13:00 (Orvos)`);
+  });
+
+  it('a több napos távollétnél mindkét nap látszik', () => {
+    const timeOff: TimeOff = { ...TIME_OFF, endAt: '2026-11-26T16:00:00Z', reason: null };
+    expect(timeOffLabel(timeOff)).toBe(
+      `${shopDate(timeOff.startAt)} 12:00 – ${shopDate(timeOff.endAt)} 17:00`,
+    );
   });
 });
 

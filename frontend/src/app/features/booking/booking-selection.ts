@@ -1,6 +1,7 @@
+import { formatCurrency, formatDate } from '@angular/common';
 import { ParamMap } from '@angular/router';
 
-import { Slot } from '../../core/api/api.models';
+import { BarberPublic, ServiceOffering, Slot } from '../../core/api/api.models';
 import { isIsoDate } from '../../core/time/local-date';
 
 /**
@@ -69,4 +70,24 @@ export function addMinutesToTime(time: string, minutes: number): string {
 export function sameInstant(a: string, b: string): boolean {
   const first = Date.parse(a);
   return !Number.isNaN(first) && first === Date.parse(b);
+}
+
+/** A teljes választás az összegzéshez és a visszaigazoláshoz; az {@code end} a szolgáltatás vége ("10:15"). */
+export interface BookingSelection {
+  service: ServiceOffering;
+  barber: BarberPublic;
+  date: Date;
+  slot: Slot;
+  end: string;
+}
+
+/** A szolgáltatás lépés összefoglalója: "Hajvágás · 30 perc · 6 500 Ft". */
+export function serviceSummary(service: ServiceOffering, locale: string): string {
+  const price = formatCurrency(service.priceHuf, locale, 'Ft', 'HUF', '1.0-0');
+  return `${service.name} · ${service.durationMinutes} perc · ${price}`;
+}
+
+/** Az időpont lépés összefoglalója: "2026. december 1., kedd, 09:00–09:30". */
+export function timeSummary(selection: BookingSelection, locale: string): string {
+  return `${formatDate(selection.date, 'fullDate', locale)}, ${selection.slot.time}–${selection.end}`;
 }

@@ -13,6 +13,7 @@ import { BarberPublic, ServiceOffering } from '../../core/api/api.models';
 import { CatalogApi } from '../../core/api/catalog-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { toProblem } from '../../core/http/problem';
+import { initials } from '../../core/ui/initials';
 
 /** Nyilvános kezdőlap: a kínálat (szolgáltatások, borbélyok) és a foglalás indítása. */
 @Component({
@@ -40,6 +41,7 @@ export class HomePage {
     return role === 'BARBER' || role === 'OWNER';
   });
   protected readonly isLoggedIn = this.auth.isLoggedIn;
+  protected readonly initials = initials;
 
   constructor() {
     const catalog = inject(CatalogApi);
@@ -56,15 +58,5 @@ export class HomePage {
 
   protected homeUrl(): string {
     return this.auth.homeUrl();
-  }
-
-  /** „Kovács Péter” → „KP”. */
-  protected initials(name: string): string {
-    return name
-      .split(/\s+/)
-      .filter((part) => part.length > 0)
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toUpperCase())
-      .join('');
   }
 }
