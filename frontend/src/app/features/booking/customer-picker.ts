@@ -18,7 +18,7 @@ const MIN_QUERY_LENGTH = 2;
 
 /**
  * Vendégkereső a személyzetnek (telefonos foglaláshoz): gépelés közben 300 ms szünet után keres,
- * legalább {@link MIN_QUERY_LENGTH} karakterrel. A kiválasztott vendég a {@code customer} modellbe
+ * legalább {@link MIN_QUERY_LENGTH} karakterrel. A kiválasztott vendég a `customer` modellbe
  * kerül; újragépeléskor a választás törlődik.
  */
 @Component({

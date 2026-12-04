@@ -42,7 +42,7 @@ export class ScheduleEntries {
 
   /**
    * Új munkaidő vagy távollét a kijelölt időszakra; a párbeszédablakban dől el, melyik.
-   * A {@code dialogClosed} az ablak bezárásakor fut (a naptárban ekkor szűnik meg a kijelölés).
+   * A `dialogClosed` az ablak bezárásakor fut (a naptárban ekkor szűnik meg a kijelölés).
    */
   create(barberId: number, info: DateSelectInfo, dialogClosed: () => void): Observable<void> {
     const start = wallClock(info.startStr);
@@ -58,7 +58,7 @@ export class ScheduleEntries {
     );
   }
 
-  /** A munkaidő új kezdete és vége ugyanazon a napon; ha nem sikerül, lefut a {@code failed}. */
+  /** A munkaidő új kezdete és vége ugyanazon a napon; ha nem sikerül, lefut a `failed`. */
   move(
     barberId: number,
     availability: Availability,
@@ -132,7 +132,7 @@ export class ScheduleEntries {
     );
   }
 
-  /** Sikernél kiírja az üzenetet és jelez; hibánál lefuttatja a {@code failed}-et, és kiírja a hibát. */
+  /** Sikernél kiírja az üzenetet és jelez; hibánál lefuttatja a `failed`-et, és kiírja a hibát. */
   private report(failed?: () => void): OperatorFunction<string, void> {
     return pipe(
       tap((message: string) => this.notifier.info(message)),

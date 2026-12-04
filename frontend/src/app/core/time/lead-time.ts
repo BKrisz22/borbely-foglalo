@@ -1,10 +1,8 @@
 /**
  * A borbély foglalási határideje: legalább hány perccel a kezdés előtt foglalhat a vendég
- * (0–1440 perc, a backend BarberProfileRequest szabálya szerint).
+ * (0–1440 perc, a backend BarberProfileRequest szabálya szerint). Ezek a választható értékek;
+ * ha a mentett érték nincs köztük, a lista kiegészül vele.
  */
-export const LEAD_TIME_MAX = 1440;
-
-/** A választható értékek; ha a mentett érték ezek között nincs, a lista kiegészül vele. */
 export const LEAD_TIME_PRESETS: readonly number[] = [0, 15, 30, 60, 120, 180, 360, 720, 1440];
 
 /** "Nincs határidő", "30 perc", "2 óra", "1 óra 30 perc", "1 nap" */

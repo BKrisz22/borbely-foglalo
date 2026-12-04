@@ -2,9 +2,9 @@
 
 Időpontfoglaló rendszer borbélyüzleteknek, szakdolgozati projekt.
 
-- Backend: Spring Boot (Java 21)
-- Frontend: Angular
-- Adatbázis: PostgreSQL Dockerben
+- Backend: Spring Boot (Java 21), REST API, JWT-alapú, állapotmentes hitelesítés
+- Frontend: Angular (önálló komponensek, signalok, Angular Material, FullCalendar)
+- Adatbázis: PostgreSQL Dockerben, a sémát a Liquibase hozza létre
 
 ## Futtatás
 
@@ -54,7 +54,104 @@ cd backend
 .\mvnw.cmd test
 ```
 
+Az integrációs tesztek a Testcontainers segítségével saját PostgreSQL-t indítanak, ehhez futnia kell a Dockernek.
+
 ```
 cd frontend
 npm test
 ```
+
+A szabad időpontokat kereső két algoritmus (egyszerű és csúszóablakos) futásideje JMH-val mérhető:
+
+```
+cd backend
+.\mvnw.cmd -Pbenchmark test-compile exec:exec
+```
+
+## Felépítés
+
+A böngészőben futó Angular-alkalmazás JSON-t cserél a backenddel. Belépéskor a backend egy órára szóló JWT-t ad, a frontend ezt minden kéréshez a `Authorization: Bearer …` fejlécben küldi. A szerver nem tárol munkamenetet.
+
+```mermaid
+flowchart LR
+  B["Böngésző<br/>Angular SPA"] -- "REST / JSON<br/>Bearer JWT" --> S["Spring Boot<br/>backend"]
+  S -- "JPA / Hibernate" --> D[("PostgreSQL")]
+  S -. "séma: Liquibase" .-> D
+```
+
+### Backend
+
+A kód modulokra (csomagokra) oszlik, és minden modulon belül ugyanaz a három réteg ismétlődik:
+
+```mermaid
+flowchart TB
+  C["Controller<br/>HTTP-végpontok, DTO-k ellenőrzése"] --> S["Service<br/>üzleti szabályok, tranzakciók"]
+  S --> R["Repository<br/>Spring Data JPA"]
+  S --> P["Szabályok és számítások<br/>adatbázis nélkül, egységtesztelve"]
+  R --> E["Entitás<br/>JPA"]
+```
+
+| Csomag | Feladat |
+| --- | --- |
+| `auth` | regisztráció, belépés, jelszócsere, a bejelentkezett felhasználó adatai |
+| `user` | felhasználók (vendég, borbély, tulajdonos) |
+| `customer` | vendégkereső a személyzetnek (telefonos foglaláshoz) |
+| `serviceoffering` | szolgáltatások (név, időtartam, ár) |
+| `barber` | borbélyok, profiljuk és az általuk vállalt szolgáltatások |
+| `schedule` | munkaidő-sávok, távollétek, hét másolása; az üzlet ideje (`ScheduleTime`) |
+| `slot` | szabad kezdőpontok keresése 15 perces rácson (`DaySlotCalculator`, `SlotFinder`) |
+| `booking` | foglalás, lemondás, lezárás (`BookingRules`) |
+| `security` | JWT kiadása és ellenőrzése, a bejelentkezett felhasználó (`CurrentUser`), tulajdonosi fiók |
+| `common` | közös hibakezelés, jelszószabály, magyar névsor (`HungarianOrder`), óra (`Clock`) |
+| `demo` | bemutató adatok a `demo` profilhoz |
+| `invoice`, `chat` | a későbbi számlázás és üzenetváltás entitásai (még nincs hozzájuk API) |
+
+Szabályok, amelyeket a kód követ:
+
+- **Modulhatárok.** Egy modul csak a saját repositoryját használja; egy másik modul adatait annak szolgáltatásán vagy lekérdező komponensén (`BookingQuery`, `ScheduleQuery`) keresztül éri el. Kivétel a felhasználói modul (`user`, `auth`, `customer`, `security`), amely közvetlenül használhatja az `AppUserRepository`-t, és a bemutató adatok betöltője.
+- **Hibák.** A service-ek üzenetkulccsal dobnak kivételt (`NotFoundException`, `BadRequestException`, `ConflictException`, `ForbiddenException`). A `GlobalExceptionHandler` ebből RFC 9457 szerinti `ProblemDetail` választ készít, a szöveget a `messages.properties` adja. A kérés `Accept-Language` fejléce szerint fordítható: angol nyelvhez egy `messages_en.properties` kell.
+- **Idő.** Az aktuális időt a `Clock` bean adja, az entitások paraméterként kapják (például `booking.cancel(now)`), így a tesztek rögzített órával futnak. A munkaidő az üzlet helyi idejében (Europe/Budapest), a foglalás és a távollét UTC-ben tárolódik.
+- **Jogosultság.** A szerepkör szerinti hozzáférést a `SecurityConfig` szabja meg. A controller `CurrentUser` paramétert kap (azonosító és szerepkör), a részletes jogosultságot (például hogy a borbély csak a saját naptárát kezelheti) a service ellenőrzi.
+- **Entitások.** Setterek helyett a változást kimondó metódusok vannak: `cancel(now)`, `changePassword(hash)`, `updateProfile(bio, előidő)`, `deactivate()`.
+
+A fő függőségek a modulok között:
+
+```mermaid
+flowchart LR
+  auth --> user
+  auth --> barber
+  customer --> user
+  barber --> user
+  barber --> serviceoffering
+  booking --> barber
+  booking --> slot
+  booking --> user
+  slot --> barber
+  slot --> schedule
+  slot -- "BookingQuery" --> booking
+  schedule --> barber
+  schedule -- "BookingQuery" --> booking
+```
+
+### Frontend
+
+```
+frontend/src/app/
+  core/       közös rész: api (REST-hívások), auth (munkamenet, guardok, interceptor),
+              http (hibaüzenetek), time (üzleti idő), forms, ui (párbeszédablakok, értesítések)
+  layout/     az oldal kerete és a menü
+  features/   az oldalak, funkciónként egy mappa
+```
+
+Az oldalak önálló komponensek, az útvonalak lustán töltődnek be. Az állapot signalokban van (zóna nélküli változásérzékelés). A nagyobb oldalak logikája külön osztályban van, például a foglalásé a `BookingFlow`-ban, a beosztás mentése a `ScheduleEntries`-ben.
+
+| Útvonal | Ki látja | Mit tud |
+| --- | --- | --- |
+| `/` | mindenki | kínálat: szolgáltatások és borbélyok |
+| `/foglalas` | mindenki (foglalni belépve) | foglalás lépésenként; a személyzet vendég nevében is |
+| `/foglalasaim` | vendég | saját foglalások, lemondás |
+| `/naptar` | borbély, tulajdonos | heti naptár, foglalás lezárása vagy lemondása |
+| `/beosztas` | borbély, tulajdonos | munkaidő és távollét felvétele, hét másolása |
+| `/profil` | borbély | bemutatkozás és foglalási határidő |
+| `/szolgaltatasok`, `/borbelyok` | tulajdonos | szolgáltatások és borbélyok kezelése |
+| `/belepes`, `/regisztracio`, `/jelszo` | – | belépés, regisztráció, jelszócsere |

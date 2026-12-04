@@ -1,59 +1,28 @@
 # Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.29.
+Az időpontfoglaló Angular-alkalmazása. A teljes projekt leírása és az indítás a gyökérben lévő `README.md`-ben van.
 
-## Development server
+## Parancsok
 
-To start a local development server, run:
+| Parancs | Mit csinál |
+| --- | --- |
+| `npm start` | fejlesztői szerver a http://localhost:4200 címen; az `/api` kéréseket a backendnek továbbítja (`proxy.conf.json`) |
+| `npm test` | egységtesztek (Vitest) |
+| `npm run build` | éles build a `dist/` mappába |
+| `npx prettier --check src` | formázás ellenőrzése |
 
-```bash
-ng serve
-```
+## Mappák
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- `src/app/core/api`: a REST-hívások, backend-modulonként egy osztály, és a közös típusok (`api.models.ts`)
+- `src/app/core/auth`: a munkamenet (`AuthService`, `SessionStore`, `SessionTimer`), a guardok és a tokent küldő interceptor
+- `src/app/core/http`: a backend `ProblemDetail` válaszaiból felhasználói üzenet
+- `src/app/core/time`: dátumok és az üzlet ideje (Europe/Budapest), a böngésző időzónájától függetlenül
+- `src/app/core/forms`, `src/app/core/ui`: közös űrlapszabályok, párbeszédablakok, értesítések
+- `src/app/layout`: az oldal kerete és a szerepkörtől függő menü
+- `src/app/features`: az oldalak, funkciónként egy mappa
 
-## Code scaffolding
+## Megállapodások
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Önálló komponensek, signalok, zóna nélküli változásérzékelés.
+- Az oldal csak megjelenít; a nagyobb logika külön osztályba kerül (például `BookingFlow`, `ScheduleEntries`), a tiszta függvények pedig külön fájlba, saját teszttel.
+- A felület szövegei egyelőre magyarul, a kódban vannak.

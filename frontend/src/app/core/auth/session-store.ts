@@ -55,7 +55,7 @@ export class SessionStore {
     }
   }
 
-  /** Egy másik lapon történt be- vagy kilépés: ilyenkor lefut a {@code changed}. */
+  /** Egy másik lapon történt be- vagy kilépés: ilyenkor lefut a `changed`. */
   onChange(changed: () => void): void {
     const listener = (event: StorageEvent) => {
       if (event.key === SESSION_KEY) {

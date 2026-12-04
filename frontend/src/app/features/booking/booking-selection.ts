@@ -72,7 +72,7 @@ export function sameInstant(a: string, b: string): boolean {
   return !Number.isNaN(first) && first === Date.parse(b);
 }
 
-/** A teljes választás az összegzéshez és a visszaigazoláshoz; az {@code end} a szolgáltatás vége ("10:15"). */
+/** A teljes választás az összegzéshez és a visszaigazoláshoz; az `end` a szolgáltatás vége ("10:15"). */
 export interface BookingSelection {
   service: ServiceOffering;
   barber: BarberPublic;
