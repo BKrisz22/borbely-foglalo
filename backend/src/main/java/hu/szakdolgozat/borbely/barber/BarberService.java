@@ -9,6 +9,7 @@ import hu.szakdolgozat.borbely.barber.dto.BarberUpdateRequest;
 import hu.szakdolgozat.borbely.barber.dto.BarberView;
 import hu.szakdolgozat.borbely.common.ConflictException;
 import hu.szakdolgozat.borbely.common.ForbiddenException;
+import hu.szakdolgozat.borbely.common.HungarianOrder;
 import hu.szakdolgozat.borbely.common.NotFoundException;
 import hu.szakdolgozat.borbely.security.CurrentUser;
 import hu.szakdolgozat.borbely.serviceoffering.ServiceOffering;
@@ -20,11 +21,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.Collator;
 import java.time.Clock;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -36,7 +34,6 @@ import java.util.TreeSet;
 @Service
 public class BarberService {
 
-    private static final Locale HUNGARIAN = Locale.of("hu", "HU");
 
     private final BarberRepository barbers;
     private final UserService users;
@@ -55,7 +52,7 @@ public class BarberService {
     }
 
     /**
-     * A borbélyokat név szerint, a magyar ábécé szabályai szerint rendezi ({@link Collator}),
+     * A borbélyokat név szerint, a magyar ábécé szabályai szerint rendezi ({@link HungarianOrder}),
      * így az ékezetes betűk is a helyükre kerülnek.
      */
     @Transactional(readOnly = true)
@@ -158,12 +155,11 @@ public class BarberService {
         return barber.getUser().getId().equals(actor.id());
     }
 
-    /** Szolgáltatás szerinti szűrés, majd névsor a magyar ábécé szerint ({@link Collator}). */
+    /** Szolgáltatás szerinti szűrés, majd névsor a magyar ábécé szerint. */
     private static List<Barber> filterAndSort(List<Barber> candidates, Long serviceId) {
-        Collator collator = Collator.getInstance(HUNGARIAN);
         return candidates.stream()
                 .filter(barber -> serviceId == null || offers(barber, serviceId))
-                .sorted(Comparator.comparing((Barber barber) -> barber.getUser().getFullName(), collator))
+                .sorted(HungarianOrder.by(barber -> barber.getUser().getFullName()))
                 .toList();
     }
 

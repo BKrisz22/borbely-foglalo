@@ -10,9 +10,7 @@ import java.util.List;
  */
 public interface ServiceOfferingRepository extends JpaRepository<ServiceOffering, Long> {
 
-    List<ServiceOffering> findAllByOrderByNameAsc();
-
-    List<ServiceOffering> findAllByActiveTrueOrderByNameAsc();
+    List<ServiceOffering> findAllByActiveTrue();
 
     boolean existsByNameIgnoreCase(String name);
 

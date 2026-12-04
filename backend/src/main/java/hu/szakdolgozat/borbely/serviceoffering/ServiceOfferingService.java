@@ -1,6 +1,7 @@
 package hu.szakdolgozat.borbely.serviceoffering;
 
 import hu.szakdolgozat.borbely.common.ConflictException;
+import hu.szakdolgozat.borbely.common.HungarianOrder;
 import hu.szakdolgozat.borbely.common.NotFoundException;
 import hu.szakdolgozat.borbely.serviceoffering.dto.ServiceOfferingRequest;
 import hu.szakdolgozat.borbely.serviceoffering.dto.ServiceOfferingResponse;
@@ -23,12 +24,14 @@ public class ServiceOfferingService {
         this.repository = repository;
     }
 
+    /** A szolgáltatások név szerint, a magyar ábécé szerint rendezve. */
     @Transactional(readOnly = true)
     public List<ServiceOfferingResponse> list(boolean includeInactive) {
-        List<ServiceOffering> services = includeInactive
-                ? repository.findAllByOrderByNameAsc()
-                : repository.findAllByActiveTrueOrderByNameAsc();
-        return services.stream().map(ServiceOfferingResponse::from).toList();
+        List<ServiceOffering> services = includeInactive ? repository.findAll() : repository.findAllByActiveTrue();
+        return services.stream()
+                .sorted(HungarianOrder.by(ServiceOffering::getName))
+                .map(ServiceOfferingResponse::from)
+                .toList();
     }
 
     /** A megadott azonosítójú szolgáltatások (a nem létezők kimaradnak). */

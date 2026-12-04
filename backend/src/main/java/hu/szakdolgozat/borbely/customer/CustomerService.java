@@ -1,6 +1,7 @@
 package hu.szakdolgozat.borbely.customer;
 
 import hu.szakdolgozat.borbely.common.BadRequestException;
+import hu.szakdolgozat.borbely.common.HungarianOrder;
 import hu.szakdolgozat.borbely.customer.dto.CustomerResponse;
 import hu.szakdolgozat.borbely.user.AppUserRepository;
 import org.springframework.data.domain.PageRequest;
@@ -33,8 +34,10 @@ public class CustomerService {
             throw new BadRequestException("customer.queryTooShort", MIN_QUERY_LENGTH);
         }
         String pattern = "%" + escapeLike(trimmed.toLowerCase(Locale.ROOT)) + "%";
+        // az adatbázis választja ki az első találatokat, a megjelenítés sorrendje a magyar névsor
         return users.searchCustomers(pattern, PageRequest.of(0, MAX_RESULTS)).stream()
                 .map(CustomerResponse::from)
+                .sorted(HungarianOrder.by(CustomerResponse::fullName))
                 .toList();
     }
 
