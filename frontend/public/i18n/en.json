@@ -3,6 +3,11 @@
     "name": "Barber booking",
     "brand": "Barber"
   },
+  "common": {
+    "minutes": "{{minutes}} min",
+    "cancel": "Cancel",
+    "edit": "Change"
+  },
   "nav": {
     "menu": "Menu",
     "home": "Home",
@@ -21,6 +26,12 @@
     "CUSTOMER": "Customer",
     "BARBER": "Barber",
     "OWNER": "Owner"
+  },
+  "bookingStatus": {
+    "BOOKED": "Booked",
+    "COMPLETED": "Completed",
+    "CANCELLED": "Cancelled",
+    "NO_SHOW": "No-show"
   },
   "titles": {
     "home": "Home",
@@ -124,12 +135,58 @@
     "openCalendar": "Open the calendar",
     "book": "Book an appointment",
     "services": "Services",
-    "minutes": "{{minutes}} min",
     "noServices": "No services are offered yet.",
     "barbers": "Our barbers",
     "serviceCount": "{{count}} services",
     "offeredServices": "Services offered",
     "noBarbers": "No active barbers yet."
+  },
+  "booking": {
+    "leadCustomer": "Choose a service, a barber and a time. You only need to log in at the end.",
+    "leadStaff": "On behalf of a customer, for example when they call.",
+    "stepService": "Service",
+    "stepBarber": "Barber",
+    "stepTime": "Time",
+    "stepSummary": "Summary",
+    "price": "Price",
+    "noServices": "There are no services to book at the moment.",
+    "noBarbers": "Nobody offers this service at the moment. Choose another service.",
+    "noBarbersHere": "Nobody offers this service in this calendar. Choose another service.",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "noSlotsThatDay": "There are no free times left on this day. Choose another day.",
+    "noDays": "This barber has no free times in the next {{days}} days. Choose another barber.",
+    "loginNeeded": "You need to log in to book. We will keep your choices.",
+    "loginAndBook": "Log in and book",
+    "cancelPolicy": "You can cancel up to {{hours}} hours before the start.",
+    "submit": "Confirm booking",
+    "submitStaff": "Save booking",
+    "submitting": "Booking…",
+    "done": "Booking confirmed",
+    "guest": "Customer: {{name}}",
+    "newBooking": "New booking",
+    "pickCustomer": "Choose the customer this booking is for.",
+    "pickServiceForPreset": "Choose a service: the barber and time you picked in the calendar will then be selected.",
+    "barberUnavailable": "The chosen barber does not offer this service. Choose another one.",
+    "dayUnavailable": "The chosen day cannot be booked. Choose another one.",
+    "slotUnavailable": "The chosen time is no longer free, or the service does not fit. Choose another one.",
+    "customer": "Customer",
+    "customerPlaceholder": "Name or email address",
+    "customerHint": "At least {{min}} characters. Only registered customers can be chosen."
+  },
+  "myBookings": {
+    "upcoming": "Upcoming",
+    "noUpcoming": "You have no upcoming bookings.",
+    "past": "Past and cancelled",
+    "pastRange": "(last {{days}} days)",
+    "noPast": "You have no past bookings.",
+    "cancel": "Cancel booking",
+    "cancelling": "Cancelling…",
+    "tooLateToCancel": "Within {{hours}} hours you can only cancel at the shop.",
+    "confirmTitle": "Cancel this booking?",
+    "keep": "Keep it",
+    "cancelled": "Your booking has been cancelled."
   },
   "comingSoon": {
     "extra": "This feature is part of the extensions after the demo.",

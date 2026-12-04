@@ -1,16 +1,21 @@
+import { DEFAULT_LANGUAGE, Language, perLanguage } from '../i18n/language';
+
 /**
  * Időpontok megjelenítése az üzlet idejében (Europe/Budapest), a böngésző időzónájától
  * függetlenül. A backend a foglalásokat UTC-ben adja ("2026-11-26T09:00:00Z").
  */
 export const SHOP_TIME_ZONE = 'Europe/Budapest';
 
-const dateFormat = new Intl.DateTimeFormat('hu-HU', {
-  timeZone: SHOP_TIME_ZONE,
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  weekday: 'long',
-});
+const DATE_FORMATS = perLanguage(
+  (locale) =>
+    new Intl.DateTimeFormat(locale, {
+      timeZone: SHOP_TIME_ZONE,
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      weekday: 'long',
+    }),
+);
 
 const timeFormat = new Intl.DateTimeFormat('hu-HU', {
   timeZone: SHOP_TIME_ZONE,
@@ -18,12 +23,12 @@ const timeFormat = new Intl.DateTimeFormat('hu-HU', {
   minute: '2-digit',
 });
 
-/** "2026. november 26., csütörtök" */
-export function shopDate(instant: string): string {
-  return dateFormat.format(new Date(instant));
+/** "2026. november 26., csütörtök", angolul "Thursday, 26 November 2026". */
+export function shopDate(instant: string, lang: Language = DEFAULT_LANGUAGE): string {
+  return DATE_FORMATS[lang].format(new Date(instant));
 }
 
-/** "10:00" */
+/** "10:00" (mindkét nyelven 24 órás). */
 export function shopTime(instant: string): string {
   return timeFormat.format(new Date(instant));
 }

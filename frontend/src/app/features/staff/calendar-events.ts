@@ -1,4 +1,5 @@
 import type { EventInput } from '@fullcalendar/angular';
+import { translate } from '@jsverse/transloco';
 
 import {
   Availability,
@@ -11,7 +12,7 @@ import { Language } from '../../core/i18n/language';
 import { localized } from '../../core/i18n/localized';
 import { addDays, fromIsoDate, toIsoDate } from '../../core/time/local-date';
 import { shopDate, shopOffset, shopTime } from '../../core/time/shop-time';
-import { STATUS_LABELS } from '../my-bookings/booking-view';
+import { statusLabel } from '../my-bookings/booking-view';
 
 /**
  * A naptár és a beosztás bejegyzései FullCalendar-eseményként. A naptár az üzlet idejében
@@ -62,7 +63,8 @@ export function bookingEvent(
 ): EventInput {
   const [color, contrastColor] =
     display === 'background' ? [BOOKING_BACKGROUND_COLOR, ''] : BOOKING_COLORS[booking.status];
-  const status = booking.status === 'BOOKED' ? '' : ` (${STATUS_LABELS[booking.status]})`;
+  const status =
+    booking.status === 'BOOKED' ? '' : ` (${translate(statusLabel(booking.status), {}, lang)})`;
   const service = localized(booking.serviceName, booking.serviceNameEn, lang);
   return {
     id: `booking-${booking.id}`,

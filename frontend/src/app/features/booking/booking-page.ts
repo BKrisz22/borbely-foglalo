@@ -1,18 +1,21 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { Booking, Customer } from '../../core/api/api.models';
 import { BookingApi } from '../../core/api/booking-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { toProblem } from '../../core/http/problem';
+import { FullDatePipe, HufPipe } from '../../core/i18n/format.pipes';
 import { LanguageService } from '../../core/i18n/language.service';
 import { LocalizedPipe } from '../../core/i18n/localized.pipe';
+import { msg } from '../../core/i18n/message';
+import { MessagePipe } from '../../core/i18n/message.pipe';
 import { initials } from '../../core/ui/initials';
 import { BookingFlow, HORIZON_DAYS, Step } from './booking-flow';
 import { serviceSummary, timeSummary } from './booking-selection';
@@ -34,9 +37,8 @@ const CANCEL_DEADLINE_HOURS = 24;
 @Component({
   selector: 'app-booking-page',
   imports: [
-    CurrencyPipe,
-    DatePipe,
     RouterLink,
+    TranslocoPipe,
     MatButtonModule,
     MatCardModule,
     MatDatepickerModule,
@@ -44,7 +46,10 @@ const CANCEL_DEADLINE_HOURS = 24;
     MatProgressSpinnerModule,
     CustomerPicker,
     StepHeader,
+    FullDatePipe,
+    HufPipe,
     LocalizedPipe,
+    MessagePipe,
   ],
   providers: [BookingFlow],
   templateUrl: './booking-page.html',
@@ -55,7 +60,6 @@ export class BookingPage {
   private readonly bookings = inject(BookingApi);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly locale = inject(LOCALE_ID);
   private readonly language = inject(LanguageService);
   protected readonly flow = inject(BookingFlow);
 
@@ -76,12 +80,12 @@ export class BookingPage {
 
   protected readonly serviceSummary = computed(() => {
     const service = this.flow.service();
-    return service ? serviceSummary(service, this.locale, this.language.current()) : '';
+    return service ? serviceSummary(service, this.language.current()) : '';
   });
   protected readonly barberSummary = computed(() => this.flow.barber()?.fullName ?? '');
   protected readonly timeSummary = computed(() => {
     const selection = this.flow.selection();
-    return selection ? timeSummary(selection, this.locale) : '';
+    return selection ? timeSummary(selection, this.language.current()) : '';
   });
 
   protected stateOf(step: Step): StepState {
@@ -96,7 +100,7 @@ export class BookingPage {
     }
     const customer = this.isStaff() ? this.customer() : null;
     if (this.isStaff() && !customer) {
-      this.flow.error.set('Válaszd ki, melyik vendég nevére szól a foglalás.');
+      this.flow.error.set(msg('booking.pickCustomer'));
       return;
     }
     this.submitting.set(true);

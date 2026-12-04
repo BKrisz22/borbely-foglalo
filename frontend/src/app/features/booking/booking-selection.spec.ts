@@ -1,8 +1,9 @@
-import { registerLocaleData } from '@angular/common';
-import localeHu from '@angular/common/locales/hu';
+import { TestBed } from '@angular/core/testing';
 import { convertToParamMap } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { ServiceOffering, Slot } from '../../core/api/api.models';
+import { translocoTesting } from '../../core/i18n/transloco-testing';
 import {
   BookingSelection,
   addMinutesToTime,
@@ -12,8 +13,6 @@ import {
   serviceSummary,
   timeSummary,
 } from './booking-selection';
-
-registerLocaleData(localeHu);
 
 const slot = (time: string): Slot => ({ startAt: `2026-12-01T${time}:00+01:00`, time });
 
@@ -71,13 +70,13 @@ describe('readPendingSelection', () => {
 describe('groupSlots', () => {
   it('napszakok szerint csoportosít, az üres csoportokat elhagyja', () => {
     const groups = groupSlots([slot('09:00'), slot('11:45'), slot('12:00'), slot('16:45')]);
-    expect(groups.map((group) => group.label)).toEqual(['Délelőtt', 'Délután']);
+    expect(groups.map((group) => group.label)).toEqual(['booking.morning', 'booking.afternoon']);
     expect(groups[0].slots.map((s) => s.time)).toEqual(['09:00', '11:45']);
     expect(groups[1].slots.map((s) => s.time)).toEqual(['12:00', '16:45']);
   });
 
   it('17 órától este', () => {
-    expect(groupSlots([slot('17:00')])[0].label).toBe('Este');
+    expect(groupSlots([slot('17:00')])[0].label).toBe('booking.evening');
   });
 
   it('üres listára üres eredmény', () => {
@@ -102,6 +101,12 @@ describe('sameInstant', () => {
 });
 
 describe('összefoglalók', () => {
+  beforeEach(() => {
+    // Az időtartam ("30 perc", "30 min") fordítási kulcsból jön.
+    TestBed.configureTestingModule({ imports: [translocoTesting()] });
+    TestBed.inject(TranslocoService);
+  });
+
   const haircut: ServiceOffering = {
     id: 1,
     name: 'Hajvágás',
@@ -114,11 +119,11 @@ describe('összefoglalók', () => {
   };
 
   it('a szolgáltatás neve, időtartama és ára', () => {
-    expect(serviceSummary(haircut, 'hu', 'hu')).toMatch(/^Hajvágás · 30 perc · 6\s?500\sFt$/);
+    expect(serviceSummary(haircut, 'hu')).toMatch(/^Hajvágás · 30 perc · 6\s?500\sFt$/);
   });
 
-  it('angolul a szolgáltatás angol neve', () => {
-    expect(serviceSummary(haircut, 'hu', 'en')).toMatch(/^Haircut · 30 perc/);
+  it('angolul angol névvel, időtartammal és árformátummal', () => {
+    expect(serviceSummary(haircut, 'en')).toMatch(/^Haircut · 30 min · HUF\s6,500$/);
   });
 
   it('a nap és az időpont a szolgáltatás végével', () => {
@@ -130,5 +135,6 @@ describe('összefoglalók', () => {
       end: '09:30',
     };
     expect(timeSummary(selection, 'hu')).toBe('2026. december 1., kedd, 09:00–09:30');
+    expect(timeSummary(selection, 'en')).toMatch(/^Tuesday,? 1 December 2026, 09:00–09:30$/);
   });
 });

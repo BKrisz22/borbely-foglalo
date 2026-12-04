@@ -7,13 +7,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { TranslocoCurrencyPipe } from '@jsverse/transloco-locale';
 import { forkJoin } from 'rxjs';
 
 import { BarberPublic, ServiceOffering } from '../../core/api/api.models';
 import { CatalogApi } from '../../core/api/catalog-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { toProblem } from '../../core/http/problem';
+import { HufPipe } from '../../core/i18n/format.pipes';
 import { LocalizedPipe } from '../../core/i18n/localized.pipe';
 import { initials } from '../../core/ui/initials';
 
@@ -23,12 +23,12 @@ import { initials } from '../../core/ui/initials';
   imports: [
     RouterLink,
     TranslocoPipe,
-    TranslocoCurrencyPipe,
     MatButtonModule,
     MatCardModule,
     MatChipsModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    HufPipe,
     LocalizedPipe,
   ],
   templateUrl: './home-page.html',

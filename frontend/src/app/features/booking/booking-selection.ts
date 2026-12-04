@@ -1,7 +1,8 @@
-import { formatCurrency, formatDate } from '@angular/common';
 import { ParamMap } from '@angular/router';
+import { translate } from '@jsverse/transloco';
 
 import { BarberPublic, ServiceOffering, Slot } from '../../core/api/api.models';
+import { formatFullDate, formatHuf } from '../../core/i18n/format';
 import { Language } from '../../core/i18n/language';
 import { localized } from '../../core/i18n/localized';
 import { isIsoDate } from '../../core/time/local-date';
@@ -42,6 +43,7 @@ function toId(value: string | null): number | null {
 }
 
 export interface SlotGroup {
+  /** A napszak nevének fordítási kulcsa ("booking.morning"). */
   label: string;
   slots: Slot[];
 }
@@ -49,9 +51,9 @@ export interface SlotGroup {
 /** Napszakok szerint csoportosít (a slot helyi ideje alapján): délelőtt, délután (12-től), este (17-től). */
 export function groupSlots(slots: readonly Slot[]): SlotGroup[] {
   const groups: SlotGroup[] = [
-    { label: 'Délelőtt', slots: [] },
-    { label: 'Délután', slots: [] },
-    { label: 'Este', slots: [] },
+    { label: 'booking.morning', slots: [] },
+    { label: 'booking.afternoon', slots: [] },
+    { label: 'booking.evening', slots: [] },
   ];
   for (const slot of slots) {
     const hour = Number(slot.time.slice(0, 2));
@@ -83,14 +85,14 @@ export interface BookingSelection {
   end: string;
 }
 
-/** A szolgáltatás lépés összefoglalója: "Hajvágás · 30 perc · 6 500 Ft" (a név a választott nyelven). */
-export function serviceSummary(service: ServiceOffering, locale: string, lang: Language): string {
-  const price = formatCurrency(service.priceHuf, locale, 'Ft', 'HUF', '1.0-0');
+/** A szolgáltatás lépés összefoglalója: "Hajvágás · 30 perc · 6500 Ft", angolul "Haircut · 30 min · HUF 6,500". */
+export function serviceSummary(service: ServiceOffering, lang: Language): string {
   const name = localized(service.name, service.nameEn, lang);
-  return `${name} · ${service.durationMinutes} perc · ${price}`;
+  const minutes = translate('common.minutes', { minutes: service.durationMinutes }, lang);
+  return `${name} · ${minutes} · ${formatHuf(service.priceHuf, lang)}`;
 }
 
 /** Az időpont lépés összefoglalója: "2026. december 1., kedd, 09:00–09:30". */
-export function timeSummary(selection: BookingSelection, locale: string): string {
-  return `${formatDate(selection.date, 'fullDate', locale)}, ${selection.slot.time}–${selection.end}`;
+export function timeSummary(selection: BookingSelection, lang: Language): string {
+  return `${formatFullDate(selection.date, lang)}, ${selection.slot.time}–${selection.end}`;
 }

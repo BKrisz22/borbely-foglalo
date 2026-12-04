@@ -3,12 +3,13 @@ import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable, map } from 'rxjs';
 
 import { Booking } from '../../core/api/api.models';
 import { LocalizedPipe } from '../../core/i18n/localized.pipe';
 import { shopDate, shopTime } from '../../core/time/shop-time';
-import { STATUS_LABELS } from '../my-bookings/booking-view';
+import { statusLabel } from '../my-bookings/booking-view';
 import { BookingAction } from './calendar-events';
 
 export interface BookingDetailsData {
@@ -22,7 +23,14 @@ export interface BookingDetailsData {
 /** Egy foglalás adatai a naptárból; a választott művelettel (vagy semmivel) zárul. */
 @Component({
   selector: 'app-booking-details-dialog',
-  imports: [CurrencyPipe, MatButtonModule, MatDialogModule, MatIconModule, LocalizedPipe],
+  imports: [
+    CurrencyPipe,
+    MatButtonModule,
+    MatDialogModule,
+    MatIconModule,
+    LocalizedPipe,
+    TranslocoPipe,
+  ],
   template: `
     <h2 mat-dialog-title>{{ booking.customerName }}</h2>
     <mat-dialog-content>
@@ -43,7 +51,7 @@ export interface BookingDetailsData {
           <dd>{{ booking.barberName }}</dd>
         }
         <dt>Állapot</dt>
-        <dd>{{ statusLabels[booking.status] }}</dd>
+        <dd>{{ statusLabel(booking.status) | transloco }}</dd>
       </dl>
       @if (data.actions.includes('complete')) {
         <p class="hint">A foglalás elkezdődött: jelöld, hogy a vendég megjelent-e.</p>
@@ -96,7 +104,7 @@ export interface BookingDetailsData {
 export class BookingDetailsDialog {
   protected readonly data = inject<BookingDetailsData>(MAT_DIALOG_DATA);
   protected readonly booking = this.data.booking;
-  protected readonly statusLabels = STATUS_LABELS;
+  protected readonly statusLabel = statusLabel;
   protected readonly shopDate = shopDate;
   protected readonly shopTime = shopTime;
 }

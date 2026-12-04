@@ -7,6 +7,7 @@ import { BookingApi } from '../../core/api/booking-api';
 import { CatalogApi } from '../../core/api/catalog-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { toProblem } from '../../core/http/problem';
+import { Message, msg } from '../../core/i18n/message';
 import { addDays, fromIsoDate, startOfDay, toIsoDate } from '../../core/time/local-date';
 import {
   BookingSelection,
@@ -50,8 +51,9 @@ export class BookingFlow {
   readonly date = signal<Date | null>(null);
   readonly slots = signal<Slot[] | null>(null);
   readonly slot = signal<Slot | null>(null);
-  readonly error = signal<string | null>(null);
-  readonly notice = signal<string | null>(null);
+  /** Hibaüzenet: a szerveré (már a választott nyelven), vagy saját fordítási kulcs. */
+  readonly error = signal<Message | null>(null);
+  readonly notice = signal<Message | null>(null);
 
   readonly step = computed<Step>(() => {
     if (!this.service()) {
@@ -95,9 +97,7 @@ export class BookingFlow {
   constructor() {
     this.pending = readPendingSelection(this.route.snapshot.queryParamMap);
     if (this.pending?.serviceId === null) {
-      this.notice.set(
-        'Válaszd ki a szolgáltatást: utána a naptárban kijelölt borbély és időpont lesz kiválasztva.',
-      );
+      this.notice.set(msg('booking.pickServiceForPreset'));
     }
 
     this.catalog
@@ -145,9 +145,7 @@ export class BookingFlow {
             this.selectBarber(wanted, true);
           } else {
             if (this.pending?.barberId) {
-              this.notice.set(
-                'A választott borbély ezt a szolgáltatást nem vállalja, válassz mást.',
-              );
+              this.notice.set(msg('booking.barberUnavailable'));
             }
             this.pending = null;
           }
@@ -181,7 +179,7 @@ export class BookingFlow {
             return;
           }
           if (wanted) {
-            this.notice.set('A választott nap nem foglalható, válassz másikat.');
+            this.notice.set(msg('booking.dayUnavailable'));
             this.pending = null;
           }
           // A legkorábbi szabad nap legyen kiválasztva, hogy rögtön látszódjanak az időpontok.
@@ -219,9 +217,7 @@ export class BookingFlow {
             if (match) {
               this.selectSlot(match, true);
             } else {
-              this.notice.set(
-                'A választott időpont már nem szabad, vagy nem fér bele a szolgáltatás. Válassz másikat.',
-              );
+              this.notice.set(msg('booking.slotUnavailable'));
             }
           }
           this.pending = null;

@@ -37,7 +37,7 @@
           <mat-card-header>
             <mat-card-title>{{ service.name | localized: service.nameEn }}</mat-card-title>
             <mat-card-subtitle>{{
-              'home.minutes' | transloco: { minutes: service.durationMinutes }
+              'common.minutes' | transloco: { minutes: service.durationMinutes }
             }}</mat-card-subtitle>
           </mat-card-header>
           <mat-card-content>
@@ -45,12 +45,7 @@
             @if (description) {
               <p class="muted">{{ description }}</p>
             }
-            <p class="price">
-              {{
-                service.priceHuf
-                  | translocoCurrency: 'symbol' : { maximumFractionDigits: 0 } : 'HUF'
-              }}
-            </p>
+            <p class="price">{{ service.priceHuf | huf }}</p>
           </mat-card-content>
         </mat-card>
       } @empty {

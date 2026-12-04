@@ -8,6 +8,7 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 
 import { Customer } from '../../core/api/api.models';
@@ -29,15 +30,16 @@ const MIN_QUERY_LENGTH = 2;
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    TranslocoPipe,
   ],
   template: `
     <mat-form-field class="customer-field">
-      <mat-label>Vendég</mat-label>
+      <mat-label>{{ 'booking.customer' | transloco }}</mat-label>
       <input
         matInput
         [formControl]="query"
         [matAutocomplete]="customerList"
-        placeholder="Név vagy e-mail-cím"
+        [placeholder]="'booking.customerPlaceholder' | transloco"
       />
       <mat-icon matSuffix>search</mat-icon>
       <mat-autocomplete
@@ -49,7 +51,7 @@ const MIN_QUERY_LENGTH = 2;
           <mat-option [value]="item">{{ item.fullName }} · {{ item.email }}</mat-option>
         }
       </mat-autocomplete>
-      <mat-hint>Legalább 2 karakter. Csak regisztrált vendég választható.</mat-hint>
+      <mat-hint>{{ 'booking.customerHint' | transloco: { min: minQueryLength } }}</mat-hint>
     </mat-form-field>
   `,
   styles: `
@@ -69,6 +71,7 @@ export class CustomerPicker implements OnInit {
   /** A kiválasztott vendég (kétirányú kötés). */
   readonly customer = model<Customer | null>(null);
 
+  protected readonly minQueryLength = MIN_QUERY_LENGTH;
   protected readonly query = new FormControl<string | Customer>('', { nonNullable: true });
   protected readonly results = signal<Customer[]>([]);
   protected readonly label = (value: Customer | string | null): string =>

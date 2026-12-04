@@ -3,12 +3,10 @@ import { Booking, BookingStatus } from '../../core/api/api.models';
 /** Hány órával a kezdés előtt mondhatja le a vendég maga (backend: app.booking.cancel-deadline). */
 export const CANCEL_DEADLINE_HOURS = 24;
 
-export const STATUS_LABELS: Readonly<Record<BookingStatus, string>> = {
-  BOOKED: 'Foglalt',
-  COMPLETED: 'Teljesítve',
-  CANCELLED: 'Lemondva',
-  NO_SHOW: 'Nem jelent meg',
-};
+/** Az állapot nevének fordítási kulcsa: "bookingStatus.NO_SHOW" (magyarul „Nem jelent meg”). */
+export function statusLabel(status: BookingStatus): string {
+  return `bookingStatus.${status}`;
+}
 
 export interface SplitBookings {
   /** Még el nem kezdődött, élő foglalások, a legközelebbi elöl. */

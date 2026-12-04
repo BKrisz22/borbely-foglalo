@@ -1,9 +1,9 @@
 <div class="page">
   <div class="head">
-    <h1 class="page-title">Foglalásaim</h1>
+    <h1 class="page-title">{{ 'nav.myBookings' | transloco }}</h1>
     <a matButton="filled" routerLink="/foglalas">
       <mat-icon>add</mat-icon>
-      Új foglalás
+      {{ 'booking.newBooking' | transloco }}
     </a>
   </div>
 
@@ -15,7 +15,7 @@
   }
 
   @if (bookings()) {
-    <h2 class="section-title">Közelgő</h2>
+    <h2 class="section-title">{{ 'myBookings.upcoming' | transloco }}</h2>
     <div class="list">
       @for (booking of split().upcoming; track booking.id) {
         <mat-card appearance="outlined" class="booking">
@@ -30,10 +30,7 @@
               <span class="service">{{
                 booking.serviceName | localized: booking.serviceNameEn
               }}</span>
-              <span class="muted"
-                >{{ booking.barberName }} ·
-                {{ booking.priceHuf | currency: 'HUF' : 'symbol' : '1.0-0' }}</span
-              >
+              <span class="muted">{{ booking.barberName }} · {{ booking.priceHuf | huf }}</span>
             </div>
             <div class="actions">
               @if (canCancel(booking)) {
@@ -43,11 +40,14 @@
                   (click)="cancel(booking)"
                   [disabled]="cancelling() === booking.id"
                 >
-                  {{ cancelling() === booking.id ? 'Lemondás…' : 'Lemondás' }}
+                  {{
+                    (cancelling() === booking.id ? 'myBookings.cancelling' : 'myBookings.cancel')
+                      | transloco
+                  }}
                 </button>
               } @else {
                 <span class="hint">
-                  {{ cancelDeadlineHours }} órán belül már csak a szalonban lehet lemondani.
+                  {{ 'myBookings.tooLateToCancel' | transloco: { hours: cancelDeadlineHours } }}
                 </span>
               }
             </div>
@@ -55,14 +55,15 @@
         </mat-card>
       } @empty {
         <div class="empty">
-          <p class="muted">Nincs közelgő foglalásod.</p>
-          <a matButton="tonal" routerLink="/foglalas">Időpontot foglalok</a>
+          <p class="muted">{{ 'myBookings.noUpcoming' | transloco }}</p>
+          <a matButton="tonal" routerLink="/foglalas">{{ 'home.book' | transloco }}</a>
         </div>
       }
     </div>
 
     <h2 class="section-title">
-      Korábbi és lemondott <span class="muted">(az elmúlt {{ historyDays }} nap)</span>
+      {{ 'myBookings.past' | transloco }}
+      <span class="muted">{{ 'myBookings.pastRange' | transloco: { days: historyDays } }}</span>
     </h2>
     <div class="list">
       @for (booking of split().past; track booking.id) {
@@ -79,12 +80,12 @@
               <span class="muted">{{ booking.barberName }}</span>
             </div>
             <span class="status" [class]="'status status-' + booking.status.toLowerCase()">
-              {{ statusLabels[booking.status] }}
+              {{ statusLabel(booking.status) | transloco }}
             </span>
           </mat-card-content>
         </mat-card>
       } @empty {
-        <p class="muted">Nincs korábbi foglalásod.</p>
+        <p class="muted">{{ 'myBookings.noPast' | transloco }}</p>
       }
     </div>
   } @else if (!error()) {

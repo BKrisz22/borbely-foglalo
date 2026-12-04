@@ -7,9 +7,8 @@ import {
   provideAppInitializer,
 } from '@angular/core';
 import { Translation, TranslocoLoader, provideTransloco } from '@jsverse/transloco';
-import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 
-import { DEFAULT_LANGUAGE, LANGUAGES, LOCALES } from './language';
+import { DEFAULT_LANGUAGE, LANGUAGES } from './language';
 import { LanguageService } from './language.service';
 
 /** A fordítások a public/i18n mappából jönnek (/i18n/hu.json, /i18n/en.json). */
@@ -32,8 +31,8 @@ export const acceptLanguageInterceptor: HttpInterceptorFn = (request, next) => {
 };
 
 /**
- * Transloco a szövegekhez, Transloco Locale a dátumokhoz és a pénzösszegekhez (a nyelvhez
- * tartozó Intl-formátummal), és a választott nyelv beállítása induláskor.
+ * Transloco a szövegekhez, és a választott nyelv beállítása induláskor. A dátumokat és a
+ * pénzösszegeket a format.ts formázza (Intl), a nyelvhez tartozó locale-lal.
  */
 export function provideI18n(): EnvironmentProviders[] {
   return [
@@ -48,7 +47,6 @@ export function provideI18n(): EnvironmentProviders[] {
       },
       loader: TranslationLoader,
     }),
-    ...provideTranslocoLocale({ langToLocaleMapping: { ...LOCALES } }),
     provideAppInitializer(() => inject(LanguageService).init()),
   ];
 }

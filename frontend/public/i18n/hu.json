@@ -3,6 +3,11 @@
     "name": "Borbély időpontfoglaló",
     "brand": "Borbély"
   },
+  "common": {
+    "minutes": "{{minutes}} perc",
+    "cancel": "Mégse",
+    "edit": "Módosítás"
+  },
   "nav": {
     "menu": "Menü",
     "home": "Kezdőlap",
@@ -21,6 +26,12 @@
     "CUSTOMER": "Vendég",
     "BARBER": "Borbély",
     "OWNER": "Tulajdonos"
+  },
+  "bookingStatus": {
+    "BOOKED": "Foglalt",
+    "COMPLETED": "Teljesítve",
+    "CANCELLED": "Lemondva",
+    "NO_SHOW": "Nem jelent meg"
   },
   "titles": {
     "home": "Kezdőlap",
@@ -124,12 +135,58 @@
     "openCalendar": "Naptár megnyitása",
     "book": "Időpontot foglalok",
     "services": "Szolgáltatások",
-    "minutes": "{{minutes}} perc",
     "noServices": "Még nincs meghirdetett szolgáltatás.",
     "barbers": "Borbélyaink",
     "serviceCount": "{{count}} szolgáltatás",
     "offeredServices": "Vállalt szolgáltatások",
     "noBarbers": "Még nincs aktív borbély."
+  },
+  "booking": {
+    "leadCustomer": "Válassz szolgáltatást, borbélyt és időpontot. Belépni csak a végén kell.",
+    "leadStaff": "Vendég nevében, például telefonos bejelentkezésnél.",
+    "stepService": "Szolgáltatás",
+    "stepBarber": "Borbély",
+    "stepTime": "Időpont",
+    "stepSummary": "Összegzés",
+    "price": "Ár",
+    "noServices": "Jelenleg nincs foglalható szolgáltatás.",
+    "noBarbers": "Ezt a szolgáltatást jelenleg senki nem vállalja. Válassz másik szolgáltatást.",
+    "noBarbersHere": "Ezt a szolgáltatást ebben a naptárban senki nem vállalja. Válassz másik szolgáltatást.",
+    "morning": "Délelőtt",
+    "afternoon": "Délután",
+    "evening": "Este",
+    "noSlotsThatDay": "Erre a napra már nincs szabad időpont. Válassz másik napot.",
+    "noDays": "A következő {{days}} napban nincs szabad időpont ennél a borbélynál. Válassz másik borbélyt.",
+    "loginNeeded": "A foglaláshoz be kell jelentkezned. A választásodat megjegyezzük.",
+    "loginAndBook": "Belépés és foglalás",
+    "cancelPolicy": "Lemondani legkésőbb {{hours}} órával a kezdés előtt lehet.",
+    "submit": "Foglalás véglegesítése",
+    "submitStaff": "Foglalás rögzítése",
+    "submitting": "Foglalás…",
+    "done": "Sikeres foglalás",
+    "guest": "Vendég: {{name}}",
+    "newBooking": "Új foglalás",
+    "pickCustomer": "Válaszd ki, melyik vendég nevére szól a foglalás.",
+    "pickServiceForPreset": "Válaszd ki a szolgáltatást: utána a naptárban kijelölt borbély és időpont lesz kiválasztva.",
+    "barberUnavailable": "A választott borbély ezt a szolgáltatást nem vállalja, válassz mást.",
+    "dayUnavailable": "A választott nap nem foglalható, válassz másikat.",
+    "slotUnavailable": "A választott időpont már nem szabad, vagy nem fér bele a szolgáltatás. Válassz másikat.",
+    "customer": "Vendég",
+    "customerPlaceholder": "Név vagy e-mail-cím",
+    "customerHint": "Legalább {{min}} karakter. Csak regisztrált vendég választható."
+  },
+  "myBookings": {
+    "upcoming": "Közelgő",
+    "noUpcoming": "Nincs közelgő foglalásod.",
+    "past": "Korábbi és lemondott",
+    "pastRange": "(az elmúlt {{days}} nap)",
+    "noPast": "Nincs korábbi foglalásod.",
+    "cancel": "Lemondás",
+    "cancelling": "Lemondás…",
+    "tooLateToCancel": "{{hours}} órán belül már csak a szalonban lehet lemondani.",
+    "confirmTitle": "Lemondod a foglalást?",
+    "keep": "Mégse",
+    "cancelled": "Lemondtad a foglalást."
   },
   "comingSoon": {
     "extra": "Ez a funkció a bemutató utáni bővítések része.",

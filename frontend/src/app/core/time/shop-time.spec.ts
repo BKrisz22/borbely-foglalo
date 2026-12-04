@@ -15,6 +15,12 @@ describe('shop-time', () => {
     expect(date).toContain('csütörtök');
   });
 
+  it('angolul angol napnévvel és hónappal', () => {
+    const date = shopDate('2026-11-25T23:30:00Z', 'en');
+    expect(date).toContain('26 November 2026');
+    expect(date).toContain('Thursday');
+  });
+
   it('shopOffset télen +01:00, nyáron +02:00', () => {
     expect(shopOffset('2026-11-24', '09:00')).toBe('+01:00');
     expect(shopOffset('2027-07-01', '09:00')).toBe('+02:00');

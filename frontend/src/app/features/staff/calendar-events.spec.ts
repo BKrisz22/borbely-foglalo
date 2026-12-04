@@ -1,4 +1,8 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
+
 import { Availability, Booking, BookingStatus, TimeOff } from '../../core/api/api.models';
+import { translocoTesting } from '../../core/i18n/transloco-testing';
 import { shopDate } from '../../core/time/shop-time';
 import {
   AVAILABILITY_BLOCK_CLASS,
@@ -55,6 +59,12 @@ const TIME_OFF: TimeOff = {
 };
 
 describe('bookingEvent', () => {
+  beforeEach(() => {
+    // A lezárt foglalás állapota fordítási kulcsból jön.
+    TestBed.configureTestingModule({ imports: [translocoTesting()] });
+    TestBed.inject(TranslocoService);
+  });
+
   it('a vendég és a szolgáltatás a cím, az eredeti foglalás az eseményen marad', () => {
     const event = bookingEvent(booking(), 'hu');
     expect(event.id).toBe('booking-12');
@@ -74,8 +84,9 @@ describe('bookingEvent', () => {
     );
   });
 
-  it('angolul a szolgáltatás angol neve', () => {
+  it('angolul a szolgáltatás angol neve és az állapot angolul', () => {
     expect(bookingEvent(booking(), 'en').title).toBe('Teszt Vilma · Haircut');
+    expect(bookingEvent(booking('NO_SHOW'), 'en').title).toBe('Teszt Vilma · Haircut (No-show)');
   });
 
   it('háttérként szürke', () => {

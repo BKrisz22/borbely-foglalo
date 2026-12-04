@@ -1,34 +1,32 @@
 <div class="page">
-  <h1 class="page-title">{{ isStaff() ? 'Foglalás felvétele' : 'Időpontfoglalás' }}</h1>
+  <h1 class="page-title">{{ (isStaff() ? 'nav.staffBooking' : 'nav.booking') | transloco }}</h1>
   <p class="page-lead">
-    @if (isStaff()) {
-      Vendég nevében, például telefonos bejelentkezésnél.
-    } @else {
-      Válassz szolgáltatást, borbélyt és időpontot. Belépni csak a végén kell.
-    }
+    {{ (isStaff() ? 'booking.leadStaff' : 'booking.leadCustomer') | transloco }}
   </p>
 
   @if (booked()) {
     <mat-card appearance="outlined" class="done">
       <mat-card-content>
         <mat-icon class="done-icon" aria-hidden="true">check_circle</mat-icon>
-        <h2 class="done-title">Sikeres foglalás</h2>
+        <h2 class="done-title">{{ 'booking.done' | transloco }}</h2>
         @if (flow.selection(); as sel) {
           <p class="done-text">
             {{ sel.service.name | localized: sel.service.nameEn }} – {{ sel.barber.fullName }}<br />
-            {{ sel.date | date: 'fullDate' }}, {{ sel.slot.time }}–{{ sel.end }}
+            {{ sel.date | fullDate }}, {{ sel.slot.time }}–{{ sel.end }}
           </p>
         }
         @if (customer(); as guest) {
-          <p class="muted">Vendég: {{ guest.fullName }}</p>
+          <p class="muted">{{ 'booking.guest' | transloco: { name: guest.fullName } }}</p>
         }
         <div class="actions centered">
           @if (isStaff()) {
-            <a matButton="filled" routerLink="/naptar">Naptár</a>
+            <a matButton="filled" routerLink="/naptar">{{ 'nav.calendar' | transloco }}</a>
           } @else {
-            <a matButton="filled" routerLink="/foglalasaim">Foglalásaim</a>
+            <a matButton="filled" routerLink="/foglalasaim">{{ 'nav.myBookings' | transloco }}</a>
           }
-          <button matButton="outlined" type="button" (click)="newBooking()">Új foglalás</button>
+          <button matButton="outlined" type="button" (click)="newBooking()">
+            {{ 'booking.newBooking' | transloco }}
+          </button>
         </div>
       </mat-card-content>
     </mat-card>
@@ -36,13 +34,13 @@
     @if (flow.error(); as message) {
       <div class="form-error" role="alert">
         <mat-icon>error</mat-icon>
-        <span>{{ message }}</span>
+        <span>{{ message | message }}</span>
       </div>
     }
     @if (flow.notice(); as message) {
       <div class="form-info" role="status">
         <mat-icon>info</mat-icon>
-        <span>{{ message }}</span>
+        <span>{{ message | message }}</span>
       </div>
     }
 
@@ -51,7 +49,7 @@
       <section class="step" [class.active]="flow.step() === 0">
         <app-step-header
           [index]="0"
-          title="Szolgáltatás"
+          [title]="'booking.stepService' | transloco"
           [state]="stateOf(0)"
           [summary]="serviceSummary()"
           (edit)="flow.editStep(0)"
@@ -64,8 +62,8 @@
                   <button type="button" class="choice" (click)="flow.selectService(item)">
                     <span class="choice-title">{{ item.name | localized: item.nameEn }}</span>
                     <span class="choice-meta">
-                      {{ item.durationMinutes }} perc ·
-                      {{ item.priceHuf | currency: 'HUF' : 'symbol' : '1.0-0' }}
+                      {{ 'common.minutes' | transloco: { minutes: item.durationMinutes } }} ·
+                      {{ item.priceHuf | huf }}
                     </span>
                     @let description = item.description | localized: item.descriptionEn;
                     @if (description) {
@@ -73,7 +71,7 @@
                     }
                   </button>
                 } @empty {
-                  <p class="muted">Jelenleg nincs foglalható szolgáltatás.</p>
+                  <p class="muted">{{ 'booking.noServices' | transloco }}</p>
                 }
               </div>
             } @else {
@@ -87,7 +85,7 @@
       <section class="step" [class.active]="flow.step() === 1">
         <app-step-header
           [index]="1"
-          title="Borbély"
+          [title]="'booking.stepBarber' | transloco"
           [state]="stateOf(1)"
           [summary]="barberSummary()"
           (edit)="flow.editStep(1)"
@@ -108,9 +106,7 @@
                   </button>
                 } @empty {
                   <p class="muted">
-                    Ezt a szolgáltatást jelenleg senki nem vállalja{{
-                      isStaff() ? ' ebben a naptárban' : ''
-                    }}. Válassz másik szolgáltatást.
+                    {{ (isStaff() ? 'booking.noBarbersHere' : 'booking.noBarbers') | transloco }}
                   </p>
                 }
               </div>
@@ -125,7 +121,7 @@
       <section class="step" [class.active]="flow.step() === 2">
         <app-step-header
           [index]="2"
-          title="Időpont"
+          [title]="'booking.stepTime' | transloco"
           [state]="stateOf(2)"
           [summary]="timeSummary()"
           (edit)="flow.editStep(2)"
@@ -147,11 +143,11 @@
                   </mat-card>
                   <div>
                     @if (flow.date(); as day) {
-                      <h3 class="slots-title">{{ day | date: 'fullDate' }}</h3>
+                      <h3 class="slots-title">{{ day | fullDate }}</h3>
                       @if (flow.slots()) {
                         @for (group of flow.slotGroups(); track group.label) {
                           <div class="slot-group">
-                            <span class="slot-group-label">{{ group.label }}</span>
+                            <span class="slot-group-label">{{ group.label | transloco }}</span>
                             <div class="slot-buttons">
                               @for (item of group.slots; track item.startAt) {
                                 <button
@@ -165,9 +161,7 @@
                             </div>
                           </div>
                         } @empty {
-                          <p class="muted">
-                            Erre a napra már nincs szabad időpont. Válassz másik napot.
-                          </p>
+                          <p class="muted">{{ 'booking.noSlotsThatDay' | transloco }}</p>
                         }
                       } @else {
                         <div class="center-spinner"><mat-spinner [diameter]="36" /></div>
@@ -176,10 +170,7 @@
                   </div>
                 </div>
               } @else {
-                <p class="muted">
-                  A következő {{ horizonDays }} napban nincs szabad időpont ennél a borbélynál.
-                  Válassz másik borbélyt.
-                </p>
+                <p class="muted">{{ 'booking.noDays' | transloco: { days: horizonDays } }}</p>
               }
             } @else {
               <div class="center-spinner"><mat-spinner [diameter]="36" /></div>
@@ -190,30 +181,34 @@
 
       <!-- 4. Összegzés -->
       <section class="step" [class.active]="flow.step() === 3">
-        <app-step-header [index]="3" title="Összegzés" [state]="stateOf(3)" [editable]="false" />
+        <app-step-header
+          [index]="3"
+          [title]="'booking.stepSummary' | transloco"
+          [state]="stateOf(3)"
+          [editable]="false"
+        />
         @if (flow.step() === 3) {
           @if (flow.selection(); as sel) {
             <div class="step-body">
               <dl class="summary">
-                <dt>Szolgáltatás</dt>
+                <dt>{{ 'booking.stepService' | transloco }}</dt>
                 <dd>
                   {{ sel.service.name | localized: sel.service.nameEn }} ({{
-                    sel.service.durationMinutes
-                  }}
-                  perc)
+                    'common.minutes' | transloco: { minutes: sel.service.durationMinutes }
+                  }})
                 </dd>
-                <dt>Borbély</dt>
+                <dt>{{ 'booking.stepBarber' | transloco }}</dt>
                 <dd>{{ sel.barber.fullName }}</dd>
-                <dt>Időpont</dt>
-                <dd>{{ sel.date | date: 'fullDate' }}, {{ sel.slot.time }}–{{ sel.end }}</dd>
-                <dt>Ár</dt>
-                <dd>{{ sel.service.priceHuf | currency: 'HUF' : 'symbol' : '1.0-0' }}</dd>
+                <dt>{{ 'booking.stepTime' | transloco }}</dt>
+                <dd>{{ sel.date | fullDate }}, {{ sel.slot.time }}–{{ sel.end }}</dd>
+                <dt>{{ 'booking.price' | transloco }}</dt>
+                <dd>{{ sel.service.priceHuf | huf }}</dd>
               </dl>
 
               @if (!isLoggedIn()) {
                 <div class="form-info" role="status">
                   <mat-icon>info</mat-icon>
-                  <span>A foglaláshoz be kell jelentkezned. A választásodat megjegyezzük.</span>
+                  <span>{{ 'booking.loginNeeded' | transloco }}</span>
                 </div>
                 <div class="actions">
                   <a
@@ -221,14 +216,14 @@
                     routerLink="/belepes"
                     [queryParams]="{ returnUrl: currentUrl() }"
                   >
-                    Belépés és foglalás
+                    {{ 'booking.loginAndBook' | transloco }}
                   </a>
                   <a
                     matButton="outlined"
                     routerLink="/regisztracio"
                     [queryParams]="{ returnUrl: currentUrl() }"
                   >
-                    Regisztráció
+                    {{ 'account.register' | transloco }}
                   </a>
                 </div>
               } @else {
@@ -236,7 +231,7 @@
                   <app-customer-picker [(customer)]="customer" />
                 } @else {
                   <p class="muted">
-                    Lemondani legkésőbb {{ cancelDeadlineHours }} órával a kezdés előtt lehet.
+                    {{ 'booking.cancelPolicy' | transloco: { hours: cancelDeadlineHours } }}
                   </p>
                 }
                 <div class="actions">
@@ -247,9 +242,9 @@
                     [disabled]="submitting() || (isStaff() && !customer())"
                   >
                     @if (submitting()) {
-                      Foglalás…
+                      {{ 'booking.submitting' | transloco }}
                     } @else {
-                      {{ isStaff() ? 'Foglalás rögzítése' : 'Foglalás véglegesítése' }}
+                      {{ (isStaff() ? 'booking.submitStaff' : 'booking.submit') | transloco }}
                     }
                   </button>
                 </div>

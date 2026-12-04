@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,23 +6,26 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { filter, switchMap } from 'rxjs';
 
 import { Booking } from '../../core/api/api.models';
 import { BookingApi } from '../../core/api/booking-api';
 import { toProblem } from '../../core/http/problem';
+import { HufPipe } from '../../core/i18n/format.pipes';
 import { LanguageService } from '../../core/i18n/language.service';
 import { localized } from '../../core/i18n/localized';
 import { LocalizedPipe } from '../../core/i18n/localized.pipe';
+import { msg } from '../../core/i18n/message';
 import { addDays, startOfDay, toIsoDate } from '../../core/time/local-date';
 import { shopDate, shopTime } from '../../core/time/shop-time';
 import { confirmAction } from '../../core/ui/confirm-dialog';
 import { Notifier } from '../../core/ui/notifier';
 import {
   CANCEL_DEADLINE_HOURS,
-  STATUS_LABELS,
   canCustomerCancel,
   splitBookings,
+  statusLabel,
 } from './booking-view';
 
 /** Ennyi napra visszamenőleg mutatja a korábbi foglalásokat (a lekérdezés legfeljebb 93 napot fog át). */
@@ -35,12 +37,13 @@ const AHEAD_DAYS = 31;
 @Component({
   selector: 'app-my-bookings-page',
   imports: [
-    CurrencyPipe,
     RouterLink,
+    TranslocoPipe,
     MatButtonModule,
     MatCardModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    HufPipe,
     LocalizedPipe,
   ],
   templateUrl: './my-bookings-page.html',
@@ -54,8 +57,8 @@ export class MyBookingsPage {
 
   protected readonly historyDays = HISTORY_DAYS;
   protected readonly cancelDeadlineHours = CANCEL_DEADLINE_HOURS;
-  protected readonly statusLabels = STATUS_LABELS;
-  protected readonly shopDate = shopDate;
+  protected readonly statusLabel = statusLabel;
+  protected readonly shopDate = (instant: string) => shopDate(instant, this.language.current());
   protected readonly shopTime = shopTime;
 
   protected readonly bookings = signal<Booking[] | null>(null);
@@ -86,11 +89,13 @@ export class MyBookingsPage {
   }
 
   protected cancel(booking: Booking): void {
+    const lang = this.language.current();
+    const service = localized(booking.serviceName, booking.serviceNameEn, lang);
     confirmAction(this.dialog, {
-      title: 'Lemondod a foglalást?',
-      message: `${localized(booking.serviceName, booking.serviceNameEn, this.language.current())} – ${booking.barberName}, ${shopDate(booking.startAt)} ${shopTime(booking.startAt)}`,
-      confirmLabel: 'Lemondás',
-      cancelLabel: 'Mégse',
+      title: translate('myBookings.confirmTitle'),
+      message: `${service} – ${booking.barberName}, ${shopDate(booking.startAt, lang)} ${shopTime(booking.startAt)}`,
+      confirmLabel: translate('myBookings.cancel'),
+      cancelLabel: translate('myBookings.keep'),
     })
       .pipe(
         filter((confirmed) => confirmed),
@@ -106,7 +111,7 @@ export class MyBookingsPage {
           this.bookings.update((list) =>
             (list ?? []).map((item) => (item.id === updated.id ? updated : item)),
           );
-          this.notifier.info('Lemondtad a foglalást.');
+          this.notifier.info(msg('myBookings.cancelled'));
         },
         error: (error: unknown) => {
           this.cancelling.set(null);

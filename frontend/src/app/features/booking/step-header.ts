@@ -1,13 +1,14 @@
 import { Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 export type StepState = 'done' | 'active' | 'todo';
 
 /** A tölcsér egy lépésének fejléce: sorszám vagy pipa, cím, a választás összefoglalója, módosítás. */
 @Component({
   selector: 'app-step-header',
-  imports: [MatButtonModule, MatIconModule],
+  imports: [MatButtonModule, MatIconModule, TranslocoPipe],
   template: `
     <div class="header" [class.active]="state() === 'active'" [class.todo]="state() === 'todo'">
       <span class="badge" aria-hidden="true">
@@ -24,7 +25,9 @@ export type StepState = 'done' | 'active' | 'todo';
         }
       </div>
       @if (state() === 'done' && editable()) {
-        <button matButton type="button" (click)="edit.emit()">Módosítás</button>
+        <button matButton type="button" (click)="edit.emit()">
+          {{ 'common.edit' | transloco }}
+        </button>
       }
     </div>
   `,
