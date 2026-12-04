@@ -94,8 +94,8 @@ class BarberPublicApiTests {
                         .with(owner())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "%s", "durationMinutes": 30, "priceHuf": 5000}
-                                """.formatted(name)))
+                                {"name": "%s", "nameEn": "%s", "durationMinutes": 30, "priceHuf": 5000}
+                                """.formatted(name, name)))
                 .andExpect(status().isCreated());
     }
 

@@ -42,11 +42,18 @@ const DURATION_MAX = 480;
             <span>{{ message }}</span>
           </div>
         }
-        <mat-form-field class="full">
-          <mat-label>Név</mat-label>
-          <input matInput formControlName="name" [maxlength]="nameMax" cdkFocusInitial />
-          <mat-error>{{ errorMessage(form.controls.name, messages.name) }}</mat-error>
-        </mat-form-field>
+        <div class="pair">
+          <mat-form-field>
+            <mat-label>Név</mat-label>
+            <input matInput formControlName="name" [maxlength]="nameMax" cdkFocusInitial />
+            <mat-error>{{ errorMessage(form.controls.name, messages.name) }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Angol név</mat-label>
+            <input matInput formControlName="nameEn" lang="en" [maxlength]="nameMax" />
+            <mat-error>{{ errorMessage(form.controls.nameEn, messages.nameEn) }}</mat-error>
+          </mat-form-field>
+        </div>
         <mat-form-field class="full">
           <mat-label>Leírás (nem kötelező)</mat-label>
           <textarea
@@ -56,6 +63,18 @@ const DURATION_MAX = 480;
             [maxlength]="descriptionMax"
           ></textarea>
           <mat-error>{{ errorMessage(form.controls.description) }}</mat-error>
+        </mat-form-field>
+        <mat-form-field class="full">
+          <mat-label>Angol leírás (nem kötelező)</mat-label>
+          <textarea
+            matInput
+            formControlName="descriptionEn"
+            lang="en"
+            rows="2"
+            [maxlength]="descriptionMax"
+          ></textarea>
+          <mat-hint>Ha üres, az angol felületen a magyar leírás látszik.</mat-hint>
+          <mat-error>{{ errorMessage(form.controls.descriptionEn) }}</mat-error>
         </mat-form-field>
         <div class="pair">
           <mat-form-field subscriptSizing="dynamic">
@@ -123,7 +142,9 @@ export class ServiceDialog {
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: [this.service?.name ?? '', [Validators.required, Validators.maxLength(NAME_MAX)]],
+    nameEn: [this.service?.nameEn ?? '', [Validators.required, Validators.maxLength(NAME_MAX)]],
     description: [this.service?.description ?? '', Validators.maxLength(DESCRIPTION_MAX)],
+    descriptionEn: [this.service?.descriptionEn ?? '', Validators.maxLength(DESCRIPTION_MAX)],
     durationMinutes: [
       this.service?.durationMinutes ?? 30,
       [Validators.required, Validators.min(1), Validators.max(DURATION_MAX)],
@@ -132,6 +153,7 @@ export class ServiceDialog {
   });
   protected readonly messages = {
     name: { required: 'Add meg a szolgáltatás nevét.' },
+    nameEn: { required: 'Add meg az angol nevét is.' },
     durationMinutes: {
       required: 'Add meg az időtartamot.',
       min: 'Legalább 1 perc.',
@@ -148,7 +170,9 @@ export class ServiceDialog {
     const value = this.form.getRawValue();
     const request: ServiceOfferingRequest = {
       name: value.name.trim(),
-      description: value.description.trim() === '' ? null : value.description.trim(),
+      nameEn: value.nameEn.trim(),
+      description: blankToNull(value.description),
+      descriptionEn: blankToNull(value.descriptionEn),
       durationMinutes: value.durationMinutes,
       priceHuf: value.priceHuf,
       active: this.service?.active ?? true,
@@ -174,6 +198,10 @@ export class ServiceDialog {
       },
     });
   }
+}
+
+function blankToNull(value: string): string | null {
+  return value.trim() === '' ? null : value.trim();
 }
 
 /** Megnyitja az ablakot; a mentett szolgáltatás, vagy undefined, ha mégsem mentettek. */

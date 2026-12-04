@@ -14,6 +14,8 @@ import { BarberApi } from '../../core/api/barber-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { applyFieldErrors, errorMessage } from '../../core/forms/form-errors';
 import { toProblem } from '../../core/http/problem';
+import { LanguageService } from '../../core/i18n/language.service';
+import { localized } from '../../core/i18n/localized';
 import { leadTimeLabel, leadTimeOptions } from '../../core/time/lead-time';
 import { Notifier } from '../../core/ui/notifier';
 
@@ -42,6 +44,7 @@ export class ProfilePage {
   private readonly api = inject(BarberApi);
   private readonly auth = inject(AuthService);
   private readonly notifier = inject(Notifier);
+  private readonly language = inject(LanguageService);
 
   protected readonly bioMax = BIO_MAX;
   protected readonly leadTimeLabel = leadTimeLabel;
@@ -55,7 +58,9 @@ export class ProfilePage {
   protected readonly serviceNames = computed(
     () =>
       this.barber()
-        ?.services.map((service) => service.name)
+        ?.services.map((service) =>
+          localized(service.name, service.nameEn, this.language.current()),
+        )
         .join(', ') ?? '',
   );
 

@@ -12,6 +12,7 @@ function booking(id: number, startAt: string, status: BookingStatus = 'BOOKED'):
     customerName: 'Teszt Vilma',
     serviceId: 1,
     serviceName: 'Hajvágás',
+    serviceNameEn: 'Haircut',
     startAt,
     endAt: startAt,
     priceHuf: 6500,

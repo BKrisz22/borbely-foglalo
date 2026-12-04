@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 /**
  * Az üzlet által kínált szolgáltatás (például hajvágás) névvel, időtartammal és árral.
+ * A név és a leírás angolul is megvan: a felület a választott nyelv szerint mutatja.
  * Törlés helyett kikapcsolható, hogy a korábbi foglalások hivatkozása megmaradjon.
  */
 @Entity
@@ -17,8 +18,14 @@ public class ServiceOffering {
     @Column(nullable = false, unique = true, length = 100)
     private String name;
 
+    @Column(name = "name_en", nullable = false, length = 100)
+    private String nameEn;
+
     @Column(length = 500)
     private String description;
+
+    @Column(name = "description_en", length = 500)
+    private String descriptionEn;
 
     @Column(name = "duration_minutes", nullable = false)
     private int durationMinutes;
@@ -32,17 +39,23 @@ public class ServiceOffering {
     protected ServiceOffering() {
     }
 
-    public ServiceOffering(String name, String description, int durationMinutes, int priceHuf) {
+    public ServiceOffering(String name, String nameEn, String description, String descriptionEn,
+                           int durationMinutes, int priceHuf) {
         this.name = name;
+        this.nameEn = nameEn;
         this.description = description;
+        this.descriptionEn = descriptionEn;
         this.durationMinutes = durationMinutes;
         this.priceHuf = priceHuf;
     }
 
-    /** Név, leírás, időtartam és ár egyszerre; a már meglévő foglalások időtartama nem változik. */
-    public void update(String name, String description, int durationMinutes, int priceHuf) {
+    /** Nevek, leírások, időtartam és ár egyszerre; a már meglévő foglalások időtartama nem változik. */
+    public void update(String name, String nameEn, String description, String descriptionEn,
+                       int durationMinutes, int priceHuf) {
         this.name = name;
+        this.nameEn = nameEn;
         this.description = description;
+        this.descriptionEn = descriptionEn;
         this.durationMinutes = durationMinutes;
         this.priceHuf = priceHuf;
     }
@@ -65,8 +78,16 @@ public class ServiceOffering {
         return name;
     }
 
+    public String getNameEn() {
+        return nameEn;
+    }
+
     public String getDescription() {
         return description;
+    }
+
+    public String getDescriptionEn() {
+        return descriptionEn;
     }
 
     public int getDurationMinutes() {

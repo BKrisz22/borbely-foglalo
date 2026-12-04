@@ -39,10 +39,13 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
+/** Szolgáltatás; a név és a leírás angolul is megvan, a felület a választott nyelven mutatja. */
 export interface ServiceOffering {
   id: number;
   name: string;
+  nameEn: string;
   description: string | null;
+  descriptionEn: string | null;
   durationMinutes: number;
   priceHuf: number;
   active: boolean;
@@ -51,7 +54,9 @@ export interface ServiceOffering {
 /** Szolgáltatás felvétele vagy módosítása (tulajdonos); az active: true visszaveszi a kivezetettet. */
 export interface ServiceOfferingRequest {
   name: string;
+  nameEn: string;
   description: string | null;
+  descriptionEn: string | null;
   durationMinutes: number;
   priceHuf: number;
   active?: boolean;
@@ -113,6 +118,7 @@ export interface Booking {
   customerName: string;
   serviceId: number;
   serviceName: string;
+  serviceNameEn: string;
   startAt: string;
   endAt: string;
   priceHuf: number;

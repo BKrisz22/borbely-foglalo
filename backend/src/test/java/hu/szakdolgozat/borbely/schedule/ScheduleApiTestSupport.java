@@ -89,7 +89,7 @@ abstract class ScheduleApiTestSupport {
                         .with(owner())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Hajvágás", "durationMinutes": 30, "priceHuf": 5000}
+                                {"name": "Hajvágás", "nameEn": "Haircut", "durationMinutes": 30, "priceHuf": 5000}
                                 """))
                 .andExpect(status().isCreated());
         registerCustomer();

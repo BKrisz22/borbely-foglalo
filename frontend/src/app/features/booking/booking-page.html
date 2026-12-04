@@ -15,7 +15,7 @@
         <h2 class="done-title">Sikeres foglalás</h2>
         @if (flow.selection(); as sel) {
           <p class="done-text">
-            {{ sel.service.name }} – {{ sel.barber.fullName }}<br />
+            {{ sel.service.name | localized: sel.service.nameEn }} – {{ sel.barber.fullName }}<br />
             {{ sel.date | date: 'fullDate' }}, {{ sel.slot.time }}–{{ sel.end }}
           </p>
         }
@@ -62,13 +62,14 @@
               <div class="choices">
                 @for (item of list; track item.id) {
                   <button type="button" class="choice" (click)="flow.selectService(item)">
-                    <span class="choice-title">{{ item.name }}</span>
+                    <span class="choice-title">{{ item.name | localized: item.nameEn }}</span>
                     <span class="choice-meta">
                       {{ item.durationMinutes }} perc ·
                       {{ item.priceHuf | currency: 'HUF' : 'symbol' : '1.0-0' }}
                     </span>
-                    @if (item.description) {
-                      <span class="choice-desc">{{ item.description }}</span>
+                    @let description = item.description | localized: item.descriptionEn;
+                    @if (description) {
+                      <span class="choice-desc">{{ description }}</span>
                     }
                   </button>
                 } @empty {
@@ -195,7 +196,12 @@
             <div class="step-body">
               <dl class="summary">
                 <dt>Szolgáltatás</dt>
-                <dd>{{ sel.service.name }} ({{ sel.service.durationMinutes }} perc)</dd>
+                <dd>
+                  {{ sel.service.name | localized: sel.service.nameEn }} ({{
+                    sel.service.durationMinutes
+                  }}
+                  perc)
+                </dd>
                 <dt>Borbély</dt>
                 <dd>{{ sel.barber.fullName }}</dd>
                 <dt>Időpont</dt>

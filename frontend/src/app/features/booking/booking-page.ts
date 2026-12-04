@@ -11,6 +11,8 @@ import { Booking, Customer } from '../../core/api/api.models';
 import { BookingApi } from '../../core/api/booking-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { toProblem } from '../../core/http/problem';
+import { LanguageService } from '../../core/i18n/language.service';
+import { LocalizedPipe } from '../../core/i18n/localized.pipe';
 import { initials } from '../../core/ui/initials';
 import { BookingFlow, HORIZON_DAYS, Step } from './booking-flow';
 import { serviceSummary, timeSummary } from './booking-selection';
@@ -42,6 +44,7 @@ const CANCEL_DEADLINE_HOURS = 24;
     MatProgressSpinnerModule,
     CustomerPicker,
     StepHeader,
+    LocalizedPipe,
   ],
   providers: [BookingFlow],
   templateUrl: './booking-page.html',
@@ -53,6 +56,7 @@ export class BookingPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly locale = inject(LOCALE_ID);
+  private readonly language = inject(LanguageService);
   protected readonly flow = inject(BookingFlow);
 
   protected readonly horizonDays = HORIZON_DAYS;
@@ -72,7 +76,7 @@ export class BookingPage {
 
   protected readonly serviceSummary = computed(() => {
     const service = this.flow.service();
-    return service ? serviceSummary(service, this.locale) : '';
+    return service ? serviceSummary(service, this.locale, this.language.current()) : '';
   });
   protected readonly barberSummary = computed(() => this.flow.barber()?.fullName ?? '');
   protected readonly timeSummary = computed(() => {

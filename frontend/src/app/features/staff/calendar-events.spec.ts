@@ -29,6 +29,7 @@ function booking(status: BookingStatus = 'BOOKED', startAt = '2026-11-24T09:00:0
     customerName: 'Teszt Vilma',
     serviceId: 1,
     serviceName: 'Hajvágás',
+    serviceNameEn: 'Haircut',
     startAt,
     endAt: '2026-11-24T09:30:00Z',
     priceHuf: 6500,
@@ -55,7 +56,7 @@ const TIME_OFF: TimeOff = {
 
 describe('bookingEvent', () => {
   it('a vendég és a szolgáltatás a cím, az eredeti foglalás az eseményen marad', () => {
-    const event = bookingEvent(booking());
+    const event = bookingEvent(booking(), 'hu');
     expect(event.id).toBe('booking-12');
     expect(event.title).toBe('Teszt Vilma · Hajvágás');
     expect(event.start).toBe('2026-11-24T09:00:00Z');
@@ -68,11 +69,17 @@ describe('bookingEvent', () => {
   });
 
   it('a lezárt foglalás címe az állapotot is mutatja', () => {
-    expect(bookingEvent(booking('NO_SHOW')).title).toBe('Teszt Vilma · Hajvágás (Nem jelent meg)');
+    expect(bookingEvent(booking('NO_SHOW'), 'hu').title).toBe(
+      'Teszt Vilma · Hajvágás (Nem jelent meg)',
+    );
+  });
+
+  it('angolul a szolgáltatás angol neve', () => {
+    expect(bookingEvent(booking(), 'en').title).toBe('Teszt Vilma · Haircut');
   });
 
   it('háttérként szürke', () => {
-    const event = bookingEvent(booking(), 'background');
+    const event = bookingEvent(booking(), 'hu', 'background');
     expect(event.display).toBe('background');
     expect(event.color).toBe('var(--mat-sys-on-surface-variant)');
   });

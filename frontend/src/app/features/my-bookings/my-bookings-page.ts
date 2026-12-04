@@ -12,6 +12,9 @@ import { filter, switchMap } from 'rxjs';
 import { Booking } from '../../core/api/api.models';
 import { BookingApi } from '../../core/api/booking-api';
 import { toProblem } from '../../core/http/problem';
+import { LanguageService } from '../../core/i18n/language.service';
+import { localized } from '../../core/i18n/localized';
+import { LocalizedPipe } from '../../core/i18n/localized.pipe';
 import { addDays, startOfDay, toIsoDate } from '../../core/time/local-date';
 import { shopDate, shopTime } from '../../core/time/shop-time';
 import { confirmAction } from '../../core/ui/confirm-dialog';
@@ -38,6 +41,7 @@ const AHEAD_DAYS = 31;
     MatCardModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    LocalizedPipe,
   ],
   templateUrl: './my-bookings-page.html',
   styleUrl: './my-bookings-page.scss',
@@ -46,6 +50,7 @@ export class MyBookingsPage {
   private readonly api = inject(BookingApi);
   private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(Notifier);
+  private readonly language = inject(LanguageService);
 
   protected readonly historyDays = HISTORY_DAYS;
   protected readonly cancelDeadlineHours = CANCEL_DEADLINE_HOURS;
@@ -83,7 +88,7 @@ export class MyBookingsPage {
   protected cancel(booking: Booking): void {
     confirmAction(this.dialog, {
       title: 'Lemondod a foglalást?',
-      message: `${booking.serviceName} – ${booking.barberName}, ${shopDate(booking.startAt)} ${shopTime(booking.startAt)}`,
+      message: `${localized(booking.serviceName, booking.serviceNameEn, this.language.current())} – ${booking.barberName}, ${shopDate(booking.startAt)} ${shopTime(booking.startAt)}`,
       confirmLabel: 'Lemondás',
       cancelLabel: 'Mégse',
     })

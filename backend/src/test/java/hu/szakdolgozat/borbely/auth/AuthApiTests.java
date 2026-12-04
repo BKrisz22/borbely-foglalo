@@ -32,7 +32,7 @@ class AuthApiTests {
     private static final String PASSWORD = "Titkos123";
     private static final String AUTHORIZATION = "Authorization";
     private static final String SERVICE_JSON = """
-            {"name": "Hajvágás", "durationMinutes": 30, "priceHuf": 5000}
+            {"name": "Hajvágás", "nameEn": "Haircut", "durationMinutes": 30, "priceHuf": 5000}
             """;
 
     @Autowired

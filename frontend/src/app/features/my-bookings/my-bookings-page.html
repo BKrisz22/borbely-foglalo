@@ -27,7 +27,9 @@
               <span class="date">{{ shopDate(booking.startAt) }}</span>
             </div>
             <div class="what">
-              <span class="service">{{ booking.serviceName }}</span>
+              <span class="service">{{
+                booking.serviceName | localized: booking.serviceNameEn
+              }}</span>
               <span class="muted"
                 >{{ booking.barberName }} ·
                 {{ booking.priceHuf | currency: 'HUF' : 'symbol' : '1.0-0' }}</span
@@ -71,7 +73,9 @@
               <span class="date">{{ shopDate(booking.startAt) }}</span>
             </div>
             <div class="what">
-              <span class="service">{{ booking.serviceName }}</span>
+              <span class="service">{{
+                booking.serviceName | localized: booking.serviceNameEn
+              }}</span>
               <span class="muted">{{ booking.barberName }}</span>
             </div>
             <span class="status" [class]="'status status-' + booking.status.toLowerCase()">

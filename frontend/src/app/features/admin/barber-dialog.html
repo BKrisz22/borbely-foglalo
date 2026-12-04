@@ -77,7 +77,7 @@
           [checked]="selected().has(service.id)"
           (change)="toggle(service.id, $event.checked)"
         >
-          {{ service.name }}
+          {{ service.name | localized: service.nameEn }}
           @if (!service.active) {
             <span class="muted">(kivezetve)</span>
           }

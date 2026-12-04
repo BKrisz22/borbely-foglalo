@@ -79,10 +79,14 @@ public class DemoDataInitializer implements ApplicationRunner {
             return;
         }
 
-        ServiceOffering haircut = service("Hajvágás", "Mosás, vágás, szárítás.", 30, 6500);
-        ServiceOffering beard = service("Szakálligazítás", "Formázás géppel és kézzel.", 20, 3500);
-        ServiceOffering combo = service("Hajvágás és szakáll", "A kettő együtt, kedvezményes áron.", 45, 9000);
-        ServiceOffering kids = service("Gyerekhajvágás", "12 éves korig.", 30, 4500);
+        ServiceOffering haircut = service("Hajvágás", "Haircut",
+                "Mosás, vágás, szárítás.", "Wash, cut and blow-dry.", 30, 6500);
+        ServiceOffering beard = service("Szakálligazítás", "Beard trim",
+                "Formázás géppel és kézzel.", "Shaped with clippers and by hand.", 20, 3500);
+        ServiceOffering combo = service("Hajvágás és szakáll", "Haircut and beard",
+                "A kettő együtt, kedvezményes áron.", "Both together at a reduced price.", 45, 9000);
+        ServiceOffering kids = service("Gyerekhajvágás", "Kids' haircut",
+                "12 éves korig.", "Up to age 12.", 30, 4500);
 
         Barber peter = barber("kovacs.peter@example.com", "Kovács Péter",
                 "Tíz éve borbély, a klasszikus vágások specialistája.", haircut, beard, combo, kids);
@@ -126,8 +130,9 @@ public class DemoDataInitializer implements ApplicationRunner {
                 + "Minden bemutató fiók jelszava: {}", periods, PASSWORD);
     }
 
-    private ServiceOffering service(String name, String description, int minutes, int priceHuf) {
-        return services.save(new ServiceOffering(name, description, minutes, priceHuf));
+    private ServiceOffering service(String name, String nameEn, String description, String descriptionEn,
+                                    int minutes, int priceHuf) {
+        return services.save(new ServiceOffering(name, nameEn, description, descriptionEn, minutes, priceHuf));
     }
 
     private Barber barber(String email, String fullName, String bio, ServiceOffering... offered) {

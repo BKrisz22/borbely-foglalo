@@ -105,14 +105,20 @@ describe('összefoglalók', () => {
   const haircut: ServiceOffering = {
     id: 1,
     name: 'Hajvágás',
+    nameEn: 'Haircut',
     description: null,
+    descriptionEn: null,
     durationMinutes: 30,
     priceHuf: 6500,
     active: true,
   };
 
   it('a szolgáltatás neve, időtartama és ára', () => {
-    expect(serviceSummary(haircut, 'hu')).toMatch(/^Hajvágás · 30 perc · 6\s?500\sFt$/);
+    expect(serviceSummary(haircut, 'hu', 'hu')).toMatch(/^Hajvágás · 30 perc · 6\s?500\sFt$/);
+  });
+
+  it('angolul a szolgáltatás angol neve', () => {
+    expect(serviceSummary(haircut, 'hu', 'en')).toMatch(/^Haircut · 30 perc/);
   });
 
   it('a nap és az időpont a szolgáltatás végével', () => {

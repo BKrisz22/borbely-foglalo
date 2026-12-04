@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        A szolgáltatás angol neve (kötelező) és leírása (nem kötelező) az angol felülethez.
+        A meglévő szolgáltatások angol neve kezdetben a magyar; a tulajdonos a Szolgáltatások
+        oldalon fordítja le.
+    -->
+    <changeSet id="012-service-offering-english" author="krisztian">
+        <addColumn tableName="service_offering">
+            <column name="name_en" type="VARCHAR(100)"/>
+            <column name="description_en" type="VARCHAR(500)"/>
+        </addColumn>
+        <update tableName="service_offering">
+            <column name="name_en" valueComputed="name"/>
+        </update>
+        <addNotNullConstraint tableName="service_offering" columnName="name_en" columnDataType="VARCHAR(100)"/>
+        <rollback>
+            <dropColumn tableName="service_offering" columnName="description_en"/>
+            <dropColumn tableName="service_offering" columnName="name_en"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

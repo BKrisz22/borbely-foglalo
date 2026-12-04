@@ -35,6 +35,8 @@ class BookingApiTests extends BookingTestSupport {
                 .andExpect(jsonPath("$.status").value("BOOKED"))
                 .andExpect(jsonPath("$.customerName").value("Vendég Vilma"))
                 .andExpect(jsonPath("$.barberName").value("Kovács Péter"))
+                .andExpect(jsonPath("$.serviceName").value("Hajvágás"))
+                .andExpect(jsonPath("$.serviceNameEn").value("Haircut"))
                 .andExpect(jsonPath("$.priceHuf").value(5000))
                 .andExpect(jsonPath("$.endAt").value(at(day, "09:30").toInstant().toString()));
 

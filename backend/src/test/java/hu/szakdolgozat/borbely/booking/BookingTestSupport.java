@@ -53,8 +53,8 @@ abstract class BookingTestSupport {
         jdbc.execute("TRUNCATE booking, time_off, availability, barber_service, barber, app_user, service_offering "
                 + "RESTART IDENTITY CASCADE");
         day = LocalDate.now(BUDAPEST).plusDays(7);
-        createService("Hajvágás", 30);
-        createService("Szakáll", 40);
+        createService("Hajvágás", "Haircut", 30);
+        createService("Szakáll", "Beard", 40);
         createBarber("kovacs.peter@example.com", "Kovács Péter");
         createBarber("szabo.anna@example.com", "Szabó Anna");
         barber1Token = login("kovacs.peter@example.com", "Kezdo1234");
@@ -110,13 +110,13 @@ abstract class BookingTestSupport {
         return jwt().authorities(new SimpleGrantedAuthority("ROLE_OWNER"));
     }
 
-    private void createService(String name, int durationMinutes) throws Exception {
+    private void createService(String name, String nameEn, int durationMinutes) throws Exception {
         mockMvc.perform(post("/api/services")
                         .with(owner())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "%s", "durationMinutes": %d, "priceHuf": 5000}
-                                """.formatted(name, durationMinutes)))
+                                {"name": "%s", "nameEn": "%s", "durationMinutes": %d, "priceHuf": 5000}
+                                """.formatted(name, nameEn, durationMinutes)))
                 .andExpect(status().isCreated());
     }
 

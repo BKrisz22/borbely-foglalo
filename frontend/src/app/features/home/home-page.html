@@ -35,14 +35,15 @@
       @for (service of list; track service.id) {
         <mat-card appearance="outlined">
           <mat-card-header>
-            <mat-card-title>{{ service.name }}</mat-card-title>
+            <mat-card-title>{{ service.name | localized: service.nameEn }}</mat-card-title>
             <mat-card-subtitle>{{
               'home.minutes' | transloco: { minutes: service.durationMinutes }
             }}</mat-card-subtitle>
           </mat-card-header>
           <mat-card-content>
-            @if (service.description) {
-              <p class="muted">{{ service.description }}</p>
+            @let description = service.description | localized: service.descriptionEn;
+            @if (description) {
+              <p class="muted">{{ description }}</p>
             }
             <p class="price">
               {{
@@ -80,7 +81,7 @@
             }
             <mat-chip-set [attr.aria-label]="'home.offeredServices' | transloco">
               @for (offered of barber.services; track offered.id) {
-                <mat-chip>{{ offered.name }}</mat-chip>
+                <mat-chip>{{ offered.name | localized: offered.nameEn }}</mat-chip>
               }
             </mat-chip-set>
           </mat-card-content>

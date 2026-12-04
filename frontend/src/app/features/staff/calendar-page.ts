@@ -30,6 +30,8 @@ import { Booking } from '../../core/api/api.models';
 import { BookingApi } from '../../core/api/booking-api';
 import { ScheduleApi } from '../../core/api/schedule-api';
 import { toProblem } from '../../core/http/problem';
+import { LanguageService } from '../../core/i18n/language.service';
+import { localized } from '../../core/i18n/localized';
 import { toIsoDate } from '../../core/time/local-date';
 import { shopDate, shopTime } from '../../core/time/shop-time';
 import { confirmAction } from '../../core/ui/confirm-dialog';
@@ -78,6 +80,7 @@ export class CalendarPage {
   private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(Notifier);
   private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
   protected readonly context = inject(StaffBarberContext);
 
   private readonly calendar = viewChild(FullCalendarComponent);
@@ -133,7 +136,7 @@ export class CalendarPage {
         ...timeOffs.map((timeOff) => timeOffEvent(timeOff, 'background')),
         ...bookings
           .filter((booking) => booking.status !== 'CANCELLED')
-          .map((booking) => bookingEvent(booking)),
+          .map((booking) => bookingEvent(booking, this.language.current())),
       ],
       (error: unknown) => {
         this.error.set(toProblem(error).message);
@@ -204,7 +207,7 @@ export class CalendarPage {
     }
     return confirmAction(this.dialog, {
       title: 'Lemondod a foglalást?',
-      message: `${booking.customerName}: ${booking.serviceName}, ${shopDate(booking.startAt)} ${shopTime(booking.startAt)}. Értesítsd a vendéget is.`,
+      message: `${booking.customerName}: ${localized(booking.serviceName, booking.serviceNameEn, this.language.current())}, ${shopDate(booking.startAt)} ${shopTime(booking.startAt)}. Értesítsd a vendéget is.`,
       confirmLabel: 'Lemondás',
     }).pipe(
       switchMap((confirmed) =>

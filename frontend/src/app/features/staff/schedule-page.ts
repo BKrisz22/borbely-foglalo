@@ -19,6 +19,7 @@ import { firstValueFrom, forkJoin } from 'rxjs';
 import { BookingApi } from '../../core/api/booking-api';
 import { ScheduleApi } from '../../core/api/schedule-api';
 import { toProblem } from '../../core/http/problem';
+import { LanguageService } from '../../core/i18n/language.service';
 import { toIsoDate } from '../../core/time/local-date';
 import { BarberPicker } from './barber-picker';
 import {
@@ -55,6 +56,7 @@ export class SchedulePage {
   private readonly bookings = inject(BookingApi);
   private readonly schedule = inject(ScheduleApi);
   private readonly entries = inject(ScheduleEntries);
+  private readonly language = inject(LanguageService);
   protected readonly context = inject(StaffBarberContext);
 
   private readonly calendar = viewChild(FullCalendarComponent);
@@ -117,7 +119,7 @@ export class SchedulePage {
         ...timeOffs.map((timeOff) => timeOffEvent(timeOff, 'block')),
         ...bookings
           .filter((booking) => booking.status !== 'CANCELLED')
-          .map((booking) => bookingEvent(booking, 'background')),
+          .map((booking) => bookingEvent(booking, this.language.current(), 'background')),
       ],
       (error: unknown) => {
         this.error.set(toProblem(error).message);

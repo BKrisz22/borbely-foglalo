@@ -33,7 +33,7 @@ class BookingRulesTest {
     @BeforeEach
     void prepare() {
         Barber barber = new Barber(user(2L, Role.BARBER), null);
-        ServiceOffering haircut = new ServiceOffering("Hajvágás", null, 30, 6000);
+        ServiceOffering haircut = new ServiceOffering("Hajvágás", "Haircut", null, null, 30, 6000);
         booking = new Booking(barber, user(3L, Role.CUSTOMER), haircut, START, Instant.EPOCH);
     }
 

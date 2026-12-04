@@ -14,6 +14,7 @@ import { BarberPublic, ServiceOffering } from '../../core/api/api.models';
 import { CatalogApi } from '../../core/api/catalog-api';
 import { AuthService } from '../../core/auth/auth.service';
 import { toProblem } from '../../core/http/problem';
+import { LocalizedPipe } from '../../core/i18n/localized.pipe';
 import { initials } from '../../core/ui/initials';
 
 /** Nyilvános kezdőlap: a kínálat (szolgáltatások, borbélyok) és a foglalás indítása. */
@@ -28,6 +29,7 @@ import { initials } from '../../core/ui/initials';
     MatChipsModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    LocalizedPipe,
   ],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',

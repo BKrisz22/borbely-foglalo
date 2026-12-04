@@ -2,6 +2,8 @@ import { formatCurrency, formatDate } from '@angular/common';
 import { ParamMap } from '@angular/router';
 
 import { BarberPublic, ServiceOffering, Slot } from '../../core/api/api.models';
+import { Language } from '../../core/i18n/language';
+import { localized } from '../../core/i18n/localized';
 import { isIsoDate } from '../../core/time/local-date';
 
 /**
@@ -81,10 +83,11 @@ export interface BookingSelection {
   end: string;
 }
 
-/** A szolgáltatás lépés összefoglalója: "Hajvágás · 30 perc · 6 500 Ft". */
-export function serviceSummary(service: ServiceOffering, locale: string): string {
+/** A szolgáltatás lépés összefoglalója: "Hajvágás · 30 perc · 6 500 Ft" (a név a választott nyelven). */
+export function serviceSummary(service: ServiceOffering, locale: string, lang: Language): string {
   const price = formatCurrency(service.priceHuf, locale, 'Ft', 'HUF', '1.0-0');
-  return `${service.name} · ${service.durationMinutes} perc · ${price}`;
+  const name = localized(service.name, service.nameEn, lang);
+  return `${name} · ${service.durationMinutes} perc · ${price}`;
 }
 
 /** Az időpont lépés összefoglalója: "2026. december 1., kedd, 09:00–09:30". */

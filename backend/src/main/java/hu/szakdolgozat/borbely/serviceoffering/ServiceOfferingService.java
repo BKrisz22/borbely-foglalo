@@ -50,8 +50,9 @@ public class ServiceOfferingService {
         if (repository.existsByNameIgnoreCase(name)) {
             throw duplicateName(name);
         }
-        ServiceOffering service = new ServiceOffering(
-                name, blankToNull(request.description()), request.durationMinutes(), request.priceHuf());
+        ServiceOffering service = new ServiceOffering(name, request.nameEn().trim(),
+                blankToNull(request.description()), blankToNull(request.descriptionEn()),
+                request.durationMinutes(), request.priceHuf());
         if (Boolean.FALSE.equals(request.active())) {
             service.deactivate();
         }
@@ -65,7 +66,9 @@ public class ServiceOfferingService {
         if (repository.existsByNameIgnoreCaseAndIdNot(name, id)) {
             throw duplicateName(name);
         }
-        service.update(name, blankToNull(request.description()), request.durationMinutes(), request.priceHuf());
+        service.update(name, request.nameEn().trim(),
+                blankToNull(request.description()), blankToNull(request.descriptionEn()),
+                request.durationMinutes(), request.priceHuf());
         if (Boolean.TRUE.equals(request.active())) {
             service.activate();
         } else if (Boolean.FALSE.equals(request.active())) {

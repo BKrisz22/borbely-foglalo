@@ -208,8 +208,8 @@ class SlotApiTests {
                         .with(owner())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "%s", "durationMinutes": %d, "priceHuf": 5000}
-                                """.formatted(name, durationMinutes)))
+                                {"name": "%s", "nameEn": "%s", "durationMinutes": %d, "priceHuf": 5000}
+                                """.formatted(name, name, durationMinutes)))
                 .andExpect(status().isCreated());
     }
 

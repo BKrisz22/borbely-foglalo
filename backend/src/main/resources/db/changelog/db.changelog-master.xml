@@ -7,5 +7,6 @@
 
     <include file="changes/001-init.xml" relativeToChangelogFile="true"/>
     <include file="changes/002-must-change-password.xml" relativeToChangelogFile="true"/>
+    <include file="changes/003-service-english.xml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

@@ -7,7 +7,7 @@ import java.time.Instant;
 
 /**
  * Egy foglalás, ahogy a vendég, a borbély és a tulajdonos látja. Az időpontok UTC-ben mennek ki;
- * a felület alakítja budapesti időre.
+ * a felület alakítja budapesti időre. A szolgáltatás neve mindkét nyelven megy ki.
  */
 public record BookingResponse(
         Long id,
@@ -17,6 +17,7 @@ public record BookingResponse(
         String customerName,
         Long serviceId,
         String serviceName,
+        String serviceNameEn,
         Instant startAt,
         Instant endAt,
         int priceHuf,
@@ -33,6 +34,7 @@ public record BookingResponse(
                 booking.getCustomer().getFullName(),
                 booking.getServiceOffering().getId(),
                 booking.getServiceOffering().getName(),
+                booking.getServiceOffering().getNameEn(),
                 booking.getStartAt(),
                 booking.getEndAt(),
                 booking.getPriceHuf(),

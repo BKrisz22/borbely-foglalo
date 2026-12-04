@@ -43,12 +43,15 @@ class ServiceOfferingApiTests {
         mockMvc.perform(post("/api/services")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Hajvágás", "description": "  ", "durationMinutes": 30, "priceHuf": 6000}
+                                {"name": "Hajvágás", "nameEn": " Haircut ", "description": "  ",
+                                 "descriptionEn": "Wash and cut.", "durationMinutes": 30, "priceHuf": 6000}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/services/1"))
                 .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nameEn").value("Haircut"))
                 .andExpect(jsonPath("$.description").doesNotExist())
+                .andExpect(jsonPath("$.descriptionEn").value("Wash and cut."))
                 .andExpect(jsonPath("$.durationMinutes").value(30))
                 .andExpect(jsonPath("$.priceHuf").value(6000))
                 .andExpect(jsonPath("$.active").value(true));
@@ -61,9 +64,10 @@ class ServiceOfferingApiTests {
         mockMvc.perform(put("/api/services/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Hajvágás", "durationMinutes": 45, "priceHuf": 7000}
+                                {"name": "Hajvágás", "nameEn": "Men's haircut", "durationMinutes": 45, "priceHuf": 7000}
                                 """))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nameEn").value("Men's haircut"))
                 .andExpect(jsonPath("$.durationMinutes").value(45))
                 .andExpect(jsonPath("$.priceHuf").value(7000));
     }
@@ -95,6 +99,7 @@ class ServiceOfferingApiTests {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.name").exists())
+                .andExpect(jsonPath("$.errors.nameEn").exists())
                 .andExpect(jsonPath("$.errors.durationMinutes").exists())
                 .andExpect(jsonPath("$.errors.priceHuf").exists());
     }
@@ -106,7 +111,7 @@ class ServiceOfferingApiTests {
         mockMvc.perform(post("/api/services")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "hajvágás", "durationMinutes": 30, "priceHuf": 6000}
+                                {"name": "hajvágás", "nameEn": "Haircut", "durationMinutes": 30, "priceHuf": 6000}
                                 """))
                 .andExpect(status().isConflict());
     }
@@ -122,8 +127,8 @@ class ServiceOfferingApiTests {
         mockMvc.perform(post("/api/services")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "%s", "durationMinutes": 30, "priceHuf": 5000}
-                                """.formatted(name)))
+                                {"name": "%s", "nameEn": "%s", "durationMinutes": 30, "priceHuf": 5000}
+                                """.formatted(name, name)))
                 .andExpect(status().isCreated());
     }
 }

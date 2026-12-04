@@ -233,7 +233,7 @@ class SlotServiceTest {
     }
 
     private static ServiceOffering service(long id, int durationMinutes) {
-        ServiceOffering service = new ServiceOffering("Szolgáltatás " + id, null, durationMinutes, 5000);
+        ServiceOffering service = new ServiceOffering("Szolgáltatás " + id, "Service " + id, null, null, durationMinutes, 5000);
         ReflectionTestUtils.setField(service, "id", id);
         return service;
     }

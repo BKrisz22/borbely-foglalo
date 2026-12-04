@@ -7,6 +7,8 @@ import {
   BookingStatus,
   TimeOff,
 } from '../../core/api/api.models';
+import { Language } from '../../core/i18n/language';
+import { localized } from '../../core/i18n/localized';
 import { addDays, fromIsoDate, toIsoDate } from '../../core/time/local-date';
 import { shopDate, shopOffset, shopTime } from '../../core/time/shop-time';
 import { STATUS_LABELS } from '../my-bookings/booking-view';
@@ -52,13 +54,19 @@ export function hhmm(time: string): string {
   return time.slice(0, 5);
 }
 
-export function bookingEvent(booking: Booking, display: EntryDisplay = 'block'): EventInput {
+/** Foglalás; a címben a vendég és a szolgáltatás a választott nyelven. */
+export function bookingEvent(
+  booking: Booking,
+  lang: Language,
+  display: EntryDisplay = 'block',
+): EventInput {
   const [color, contrastColor] =
     display === 'background' ? [BOOKING_BACKGROUND_COLOR, ''] : BOOKING_COLORS[booking.status];
   const status = booking.status === 'BOOKED' ? '' : ` (${STATUS_LABELS[booking.status]})`;
+  const service = localized(booking.serviceName, booking.serviceNameEn, lang);
   return {
     id: `booking-${booking.id}`,
-    title: `${booking.customerName} · ${booking.serviceName}${status}`,
+    title: `${booking.customerName} · ${service}${status}`,
     start: booking.startAt,
     end: booking.endAt,
     display: display === 'background' ? 'background' : 'auto',

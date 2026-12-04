@@ -90,7 +90,9 @@ export class ServicesPage {
     this.api
       .update(service.id, {
         name: service.name,
+        nameEn: service.nameEn,
         description: service.description,
+        descriptionEn: service.descriptionEn,
         durationMinutes: service.durationMinutes,
         priceHuf: service.priceHuf,
         active: true,

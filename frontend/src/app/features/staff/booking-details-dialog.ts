@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Observable, map } from 'rxjs';
 
 import { Booking } from '../../core/api/api.models';
+import { LocalizedPipe } from '../../core/i18n/localized.pipe';
 import { shopDate, shopTime } from '../../core/time/shop-time';
 import { STATUS_LABELS } from '../my-bookings/booking-view';
 import { BookingAction } from './calendar-events';
@@ -21,7 +22,7 @@ export interface BookingDetailsData {
 /** Egy foglalás adatai a naptárból; a választott művelettel (vagy semmivel) zárul. */
 @Component({
   selector: 'app-booking-details-dialog',
-  imports: [CurrencyPipe, MatButtonModule, MatDialogModule, MatIconModule],
+  imports: [CurrencyPipe, MatButtonModule, MatDialogModule, MatIconModule, LocalizedPipe],
   template: `
     <h2 mat-dialog-title>{{ booking.customerName }}</h2>
     <mat-dialog-content>
@@ -34,7 +35,7 @@ export interface BookingDetailsData {
         </dd>
         <dt>Szolgáltatás</dt>
         <dd>
-          {{ booking.serviceName }} ·
+          {{ booking.serviceName | localized: booking.serviceNameEn }} ·
           {{ booking.priceHuf | currency: 'HUF' : 'symbol' : '1.0-0' }}
         </dd>
         @if (data.showBarber) {

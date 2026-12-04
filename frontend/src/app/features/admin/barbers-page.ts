@@ -11,6 +11,8 @@ import { BarberDetails, ServiceOffering } from '../../core/api/api.models';
 import { BarberApi } from '../../core/api/barber-api';
 import { ServiceOfferingApi } from '../../core/api/service-offering-api';
 import { toProblem } from '../../core/http/problem';
+import { LanguageService } from '../../core/i18n/language.service';
+import { localized } from '../../core/i18n/localized';
 import { leadTimeLabel } from '../../core/time/lead-time';
 import { confirmAction } from '../../core/ui/confirm-dialog';
 import { Notifier } from '../../core/ui/notifier';
@@ -39,6 +41,7 @@ export class BarbersPage {
   private readonly staffBarbers = inject(StaffBarberContext);
   private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(Notifier);
+  private readonly language = inject(LanguageService);
 
   protected readonly leadTimeLabel = leadTimeLabel;
   protected readonly barbers = signal<BarberDetails[] | null>(null);
@@ -52,7 +55,10 @@ export class BarbersPage {
   }
 
   protected serviceNames(barber: BarberDetails): string {
-    return barber.services.map((service) => service.name).join(', ');
+    const lang = this.language.current();
+    return barber.services
+      .map((service) => localized(service.name, service.nameEn, lang))
+      .join(', ');
   }
 
   protected add(): void {
