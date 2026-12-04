@@ -49,8 +49,8 @@ public class ServiceOfferingService {
         }
         ServiceOffering service = new ServiceOffering(
                 name, blankToNull(request.description()), request.durationMinutes(), request.priceHuf());
-        if (request.active() != null) {
-            service.setActive(request.active());
+        if (Boolean.FALSE.equals(request.active())) {
+            service.deactivate();
         }
         return ServiceOfferingResponse.from(repository.save(service));
     }
@@ -62,19 +62,18 @@ public class ServiceOfferingService {
         if (repository.existsByNameIgnoreCaseAndIdNot(name, id)) {
             throw duplicateName(name);
         }
-        service.setName(name);
-        service.setDescription(blankToNull(request.description()));
-        service.setDurationMinutes(request.durationMinutes());
-        service.setPriceHuf(request.priceHuf());
-        if (request.active() != null) {
-            service.setActive(request.active());
+        service.update(name, blankToNull(request.description()), request.durationMinutes(), request.priceHuf());
+        if (Boolean.TRUE.equals(request.active())) {
+            service.activate();
+        } else if (Boolean.FALSE.equals(request.active())) {
+            service.deactivate();
         }
         return ServiceOfferingResponse.from(service);
     }
 
     @Transactional
     public void deactivate(Long id) {
-        find(id).setActive(false);
+        find(id).deactivate();
     }
 
     private ServiceOffering find(Long id) {

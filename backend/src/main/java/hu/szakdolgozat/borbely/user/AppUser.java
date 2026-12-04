@@ -65,6 +65,21 @@ public class AppUser {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
+    /** Új jelszó (már hash-elve). Ezzel a kötelező jelszócsere is teljesül. */
+    public void changePassword(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+        this.mustChangePassword = false;
+    }
+
+    /** A következő belépés után jelszót kell cserélnie, például a tulajdonostól kapott kezdőjelszó miatt. */
+    public void requirePasswordChange() {
+        this.mustChangePassword = true;
+    }
+
+    public void rename(String fullName) {
+        this.fullName = fullName;
+    }
+
     public Long getId() {
         return id;
     }
@@ -77,48 +92,24 @@ public class AppUser {
         return passwordHash;
     }
 
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
-    }
-
     public String getFullName() {
         return fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
     }
 
     public Role getRole() {
         return role;
     }
 
-    public void setRole(Role role) {
-        this.role = role;
-    }
-
     public boolean isEnabled() {
         return enabled;
-    }
-
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
     }
 
     public boolean isEmailNotifications() {
         return emailNotifications;
     }
 
-    public void setEmailNotifications(boolean emailNotifications) {
-        this.emailNotifications = emailNotifications;
-    }
-
-    public boolean isMustChangePassword() {
+    public boolean mustChangePassword() {
         return mustChangePassword;
-    }
-
-    public void setMustChangePassword(boolean mustChangePassword) {
-        this.mustChangePassword = mustChangePassword;
     }
 
     public Instant getCreatedAt() {

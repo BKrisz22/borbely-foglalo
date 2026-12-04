@@ -39,6 +39,24 @@ public class ServiceOffering {
         this.priceHuf = priceHuf;
     }
 
+    /** Név, leírás, időtartam és ár egyszerre; a már meglévő foglalások időtartama nem változik. */
+    public void update(String name, String description, int durationMinutes, int priceHuf) {
+        this.name = name;
+        this.description = description;
+        this.durationMinutes = durationMinutes;
+        this.priceHuf = priceHuf;
+    }
+
+    /** Újra választható a foglalásnál. */
+    public void activate() {
+        this.active = true;
+    }
+
+    /** Nem választható többé, de a korábbi foglalások hivatkozása megmarad. */
+    public void deactivate() {
+        this.active = false;
+    }
+
     public Long getId() {
         return id;
     }
@@ -47,39 +65,19 @@ public class ServiceOffering {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public String getDescription() {
         return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
     }
 
     public int getDurationMinutes() {
         return durationMinutes;
     }
 
-    public void setDurationMinutes(int durationMinutes) {
-        this.durationMinutes = durationMinutes;
-    }
-
     public int getPriceHuf() {
         return priceHuf;
     }
 
-    public void setPriceHuf(int priceHuf) {
-        this.priceHuf = priceHuf;
-    }
-
     public boolean isActive() {
         return active;
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
     }
 }

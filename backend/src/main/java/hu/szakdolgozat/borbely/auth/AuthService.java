@@ -90,8 +90,7 @@ public class AuthService {
         if (request.newPassword().equals(request.currentPassword())) {
             throw new BadRequestException("auth.samePassword");
         }
-        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
-        user.setMustChangePassword(false);
+        user.changePassword(passwordEncoder.encode(request.newPassword()));
     }
 
     private AppUser find(Long userId) {

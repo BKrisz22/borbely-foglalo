@@ -144,7 +144,7 @@ class SlotServiceTest {
     void startsThatAlreadyPassedTodayAreNotOffered() {
         LocalDate day = LocalDate.of(2026, 12, 7);
         open(day, "08:00", "11:00");
-        barber.setMinLeadMinutes(0);
+        barber.updateProfile(barber.getBio(), 0);
 
         List<SlotResponse> slots = at("2026-12-07T08:10").findSlots(BARBER_ID, HAIRCUT, day);
 
@@ -213,7 +213,7 @@ class SlotServiceTest {
 
     @Test
     void anInactiveServiceIsRejectedEvenIfTheBarberOffersIt() {
-        haircut.setActive(false);
+        haircut.deactivate();
 
         assertThatThrownBy(() -> at("2026-12-01T08:00").findSlots(BARBER_ID, HAIRCUT, LocalDate.of(2026, 12, 7)))
                 .isInstanceOf(BadRequestException.class);

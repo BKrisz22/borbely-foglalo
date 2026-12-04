@@ -16,6 +16,9 @@ import java.util.Set;
 @Table(name = "barber")
 public class Barber {
 
+    /** A foglalási előidő, ha a tulajdonos nem ad meg mást. */
+    public static final int DEFAULT_MIN_LEAD_MINUTES = 60;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -32,7 +35,7 @@ public class Barber {
 
     /** Legalább ennyi perccel előre lehet időpontot foglalni ehhez a borbélyhoz. */
     @Column(name = "min_lead_minutes", nullable = false)
-    private int minLeadMinutes = 60;
+    private int minLeadMinutes = DEFAULT_MIN_LEAD_MINUTES;
 
     @ManyToMany
     @JoinTable(
@@ -46,8 +49,29 @@ public class Barber {
     }
 
     public Barber(AppUser user, String bio) {
+        this(user, bio, DEFAULT_MIN_LEAD_MINUTES);
+    }
+
+    public Barber(AppUser user, String bio, int minLeadMinutes) {
         this.user = user;
         this.bio = bio;
+        this.minLeadMinutes = minLeadMinutes;
+    }
+
+    /** A borbély saját profilja: bemutatkozás és foglalási előidő. */
+    public void updateProfile(String bio, int minLeadMinutes) {
+        this.bio = bio;
+        this.minLeadMinutes = minLeadMinutes;
+    }
+
+    /** Újra foglalható lesz. */
+    public void activate() {
+        this.active = true;
+    }
+
+    /** Nem foglalható, és nem jelenik meg a vendégeknek; a korábbi foglalásai megmaradnak. */
+    public void deactivate() {
+        this.active = false;
     }
 
     public void addService(ServiceOffering service) {
@@ -74,24 +98,12 @@ public class Barber {
         return bio;
     }
 
-    public void setBio(String bio) {
-        this.bio = bio;
-    }
-
     public boolean isActive() {
         return active;
     }
 
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-
     public int getMinLeadMinutes() {
         return minLeadMinutes;
-    }
-
-    public void setMinLeadMinutes(int minLeadMinutes) {
-        this.minLeadMinutes = minLeadMinutes;
     }
 
     public Set<ServiceOffering> getServices() {

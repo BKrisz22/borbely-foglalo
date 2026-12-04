@@ -101,13 +101,13 @@ public class BarberService {
         // A kezdőjelszót a tulajdonos adja meg; a borbélynak az első belépés után le kell cserélnie.
         AppUser newUser = new AppUser(email, passwordEncoder.encode(request.initialPassword()),
                 request.fullName().trim(), Role.BARBER, clock.instant());
-        newUser.setMustChangePassword(true);
+        newUser.requirePasswordChange();
         AppUser user = users.save(newUser);
 
-        Barber barber = new Barber(user, blankToNull(request.bio()));
-        if (request.minLeadMinutes() != null) {
-            barber.setMinLeadMinutes(request.minLeadMinutes());
-        }
+        int minLeadMinutes = request.minLeadMinutes() != null
+                ? request.minLeadMinutes()
+                : Barber.DEFAULT_MIN_LEAD_MINUTES;
+        Barber barber = new Barber(user, blankToNull(request.bio()), minLeadMinutes);
         services.forEach(barber::addService);
         return BarberResponse.from(barbers.save(barber));
     }
@@ -115,11 +115,12 @@ public class BarberService {
     @Transactional
     public BarberResponse update(Long id, BarberUpdateRequest request) {
         Barber barber = find(id);
-        barber.getUser().setFullName(request.fullName().trim());
-        barber.setBio(blankToNull(request.bio()));
-        barber.setMinLeadMinutes(request.minLeadMinutes());
-        if (request.active() != null) {
-            barber.setActive(request.active());
+        barber.getUser().rename(request.fullName().trim());
+        barber.updateProfile(blankToNull(request.bio()), request.minLeadMinutes());
+        if (Boolean.TRUE.equals(request.active())) {
+            barber.activate();
+        } else if (Boolean.FALSE.equals(request.active())) {
+            barber.deactivate();
         }
         return BarberResponse.from(barber);
     }
@@ -134,8 +135,7 @@ public class BarberService {
         if (!actor.isOwner() && !isOwnProfile(barber, actor)) {
             throw new ForbiddenException("barber.onlyOwnProfile");
         }
-        barber.setBio(blankToNull(request.bio()));
-        barber.setMinLeadMinutes(request.minLeadMinutes());
+        barber.updateProfile(blankToNull(request.bio()), request.minLeadMinutes());
         return BarberResponse.from(barber);
     }
 
@@ -150,7 +150,7 @@ public class BarberService {
 
     @Transactional
     public void deactivate(Long id) {
-        find(id).setActive(false);
+        find(id).deactivate();
     }
 
     /** A bejelentkezett felhasználó maga ez a borbély-e (névtelen kérésnél nem). */

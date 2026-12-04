@@ -23,7 +23,7 @@ public record UserResponse(
                 user.getEmail(),
                 user.getFullName(),
                 user.getRole(),
-                user.isMustChangePassword(),
+                user.mustChangePassword(),
                 barberId
         );
     }
