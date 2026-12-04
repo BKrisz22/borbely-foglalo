@@ -1,6 +1,7 @@
 import { Availability, Booking, BookingStatus, TimeOff } from '../../core/api/api.models';
 import { shopDate } from '../../core/time/shop-time';
 import {
+  AVAILABILITY_BLOCK_CLASS,
   availabilityEvent,
   availabilityLabel,
   availabilityRequest,
@@ -83,6 +84,13 @@ describe('availabilityEvent', () => {
     expect(event.start).toBe('2026-11-24T09:00');
     expect(event.end).toBe('2026-11-24T17:00');
     expect(event.editable).toBe(true);
+  });
+
+  it('a beosztásban keskenyebb blokk, hogy mellette új kijelölés kezdhető legyen', () => {
+    expect(availabilityEvent(AVAILABILITY, 'block', '2026-11-23').className).toBe(
+      AVAILABILITY_BLOCK_CLASS,
+    );
+    expect(availabilityEvent(AVAILABILITY, 'background', '2026-11-23').className).toBeUndefined();
   });
 
   it('múltbeli nap sávja nem húzható, háttérként sem', () => {

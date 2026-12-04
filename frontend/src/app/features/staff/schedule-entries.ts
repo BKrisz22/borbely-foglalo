@@ -41,15 +41,22 @@ export class ScheduleEntries {
   private readonly notifier = inject(Notifier);
 
   /**
-   * Új munkaidő vagy távollét a kijelölt időszakra; a párbeszédablakban dől el, melyik.
-   * A `dialogClosed` az ablak bezárásakor fut (a naptárban ekkor szűnik meg a kijelölés).
+   * Új munkaidő vagy távollét a kijelölt időszakra; a párbeszédablakban dől el, melyik (meglévő
+   * munkaidőn belül a távollét az alapértelmezés). A `dialogClosed` az ablak bezárásakor fut
+   * (a naptárban ekkor szűnik meg a kijelölés).
    */
-  create(barberId: number, info: DateSelectInfo, dialogClosed: () => void): Observable<void> {
+  create(
+    barberId: number,
+    info: DateSelectInfo,
+    insideWorkingTime: boolean,
+    dialogClosed: () => void,
+  ): Observable<void> {
     const start = wallClock(info.startStr);
     const end = wallClock(info.endStr);
     return openNewEntry(this.dialog, {
       label: rangeLabel(start, end),
       sameDay: availabilityRequest(start, end) !== null,
+      insideWorkingTime,
     }).pipe(
       tap(() => dialogClosed()),
       filter((result) => result !== undefined),

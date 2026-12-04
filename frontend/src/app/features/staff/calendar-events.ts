@@ -39,6 +39,12 @@ const BOOKING_COLORS: Readonly<Record<BookingStatus, [string, string]>> = {
  * a blokkok alatti rétegben).
  */
 const AVAILABILITY_BLOCK_COLOR = 'color-mix(in oklab, var(--mat-sys-primary) 14%, transparent)';
+
+/**
+ * A beosztásban a munkaidő-blokk osztálya. A blokk nem tölti ki a napot (styles.scss), így a jobb
+ * oldali sávban új kijelölés kezdhető, például munkaidőn belüli távollét.
+ */
+export const AVAILABILITY_BLOCK_CLASS = 'availability-block-event';
 const BOOKING_BACKGROUND_COLOR = 'var(--mat-sys-on-surface-variant)';
 
 /** "09:00:00" vagy "09:00" → "09:00" */
@@ -81,6 +87,7 @@ export function availabilityEvent(
     color: display === 'background' ? 'var(--mat-sys-primary)' : AVAILABILITY_BLOCK_COLOR,
     contrastColor: 'var(--mat-sys-on-primary-container)',
     editable: display === 'block' && availability.workDate >= today,
+    ...(display === 'block' ? { className: AVAILABILITY_BLOCK_CLASS } : {}),
     extendedProps: { entry: { kind: 'availability', availability } satisfies CalendarEntry },
   };
 }

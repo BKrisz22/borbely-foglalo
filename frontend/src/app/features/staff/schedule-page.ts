@@ -142,8 +142,23 @@ export class SchedulePage {
       return;
     }
     this.entries
-      .create(barberId, info, () => this.calendar()?.getApi()?.unselect())
+      .create(barberId, info, this.overlapsWorkingTime(info), () =>
+        this.calendar()?.getApi()?.unselect(),
+      )
       .subscribe(() => this.refresh());
+  }
+
+  /** A kijelölés belelóg-e egy meglévő munkaidő-sávba. */
+  private overlapsWorkingTime(info: DateSelectInfo): boolean {
+    const events = this.calendar()?.getApi()?.getEvents() ?? [];
+    return events.some(
+      (event) =>
+        entryOf(event)?.kind === 'availability' &&
+        event.start !== null &&
+        event.end !== null &&
+        event.start < info.end &&
+        info.start < event.end,
+    );
   }
 
   private onEventClick(info: EventClickInfo): void {

@@ -63,6 +63,12 @@ a {
   --fc-monarch-border: var(--mat-sys-outline-variant);
 }
 
+// A beosztásban a munkaidő-blokk nem tölti ki a napot: a jobb oldali sávban új kijelölés
+// (például munkaidőn belüli távollét) kezdhető, a blokkon kezdett húzás a munkaidőt mozgatja.
+.availability-block-event {
+  width: 70%;
+}
+
 // Közös oldalelrendezés.
 .page {
   box-sizing: border-box;

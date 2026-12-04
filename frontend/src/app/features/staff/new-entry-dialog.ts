@@ -17,6 +17,8 @@ export interface NewEntryData {
   label: string;
   /** Munkaidő csak egy napon belül vehető fel. */
   sameDay: boolean;
+  /** A kijelölés meglévő munkaidőbe esik: ilyenkor szinte mindig távollét a cél. */
+  insideWorkingTime: boolean;
 }
 
 export type NewEntryResult = { kind: 'availability' } | { kind: 'timeOff'; reason: string | null };
@@ -97,7 +99,7 @@ export class NewEntryDialog {
 
   protected readonly reasonMax = REASON_MAX;
   protected readonly kind = signal<NewEntryResult['kind']>(
-    this.data.sameDay ? 'availability' : 'timeOff',
+    this.data.sameDay && !this.data.insideWorkingTime ? 'availability' : 'timeOff',
   );
   protected readonly reason = new FormControl('', {
     nonNullable: true,
