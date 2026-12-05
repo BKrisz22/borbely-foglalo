@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoService } from '@jsverse/transloco';
+import { Observable } from 'rxjs';
 
 import { Message } from '../i18n/message';
 
@@ -16,6 +17,11 @@ export class Notifier {
 
   error(message: Message): void {
     this.snackBar.open(this.text(message), 'OK', { duration: 8000, panelClass: 'snack-error' });
+  }
+
+  /** Magától nem tűnő üzenet egy gombbal; az Observable a gomb megnyomásakor jelez. */
+  ask(message: Message, action: Message): Observable<void> {
+    return this.snackBar.open(this.text(message), this.text(action)).onAction();
   }
 
   private text(message: Message): string {

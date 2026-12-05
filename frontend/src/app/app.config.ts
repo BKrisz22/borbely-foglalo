@@ -15,6 +15,7 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
 import { acceptLanguageInterceptor, provideI18n } from './core/i18n/i18n.providers';
+import { providePwa } from './core/pwa/pwa.providers';
 import { AppTitleStrategy } from './core/ui/app-title-strategy';
 import { provideDateAdapter } from './core/ui/date-adapter';
 
@@ -32,6 +33,7 @@ export const appConfig: ApplicationConfig = {
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: formFieldDefaults },
     // A Material naptár hétfői hétkezdettel; a nyelvét a LanguageService állítja.
     ...provideDateAdapter(),
+    ...providePwa(),
     provideAppInitializer(() => inject(AuthService).syncUser()),
   ],
 };

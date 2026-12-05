@@ -9,6 +9,8 @@ import { StaffBarberContext } from './staff-barber';
 @Component({
   selector: 'app-barber-picker',
   imports: [MatFormFieldModule, MatSelectModule, TranslocoPipe],
+  // A borbélynál el is tűnik: üresen se foglaljon helyet (és rést) a fejléc gombjai között.
+  host: { '[style.display]': "context.isOwner() ? null : 'none'" },
   template: `
     @if (context.isOwner()) {
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="picker">

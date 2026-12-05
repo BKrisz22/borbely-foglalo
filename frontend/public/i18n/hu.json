@@ -13,6 +13,10 @@
     "delete": "Törlés",
     "copy": "Másolás"
   },
+  "pwa": {
+    "updateReady": "Elérhető az alkalmazás új változata.",
+    "reload": "Frissítés"
+  },
   "nav": {
     "menu": "Menü",
     "home": "Kezdőlap",

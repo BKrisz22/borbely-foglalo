@@ -138,12 +138,25 @@ flowchart LR
 ```
 frontend/src/app/
   core/       közös rész: api (REST-hívások), auth (munkamenet, guardok, interceptor),
-              http (hibaüzenetek), time (üzleti idő), forms, ui (párbeszédablakok, értesítések)
+              http (hibaüzenetek), i18n (nyelvek, formátumok), pwa (telepíthető alkalmazás),
+              time (üzleti idő), forms, ui (párbeszédablakok, értesítések)
   layout/     az oldal kerete és a menü
   features/   az oldalak, funkciónként egy mappa
 ```
 
 Az oldalak önálló komponensek, az útvonalak lustán töltődnek be. Az állapot signalokban van (zóna nélküli változásérzékelés). A nagyobb oldalak logikája külön osztályban van, például a foglalásé a `BookingFlow`-ban, a beosztás mentése a `ScheduleEntries`-ben.
+
+**Nyelvek.** A felület magyarul és angolul is elérhető, a fejlécben lehet váltani. A szövegek a `public/i18n/hu.json` és `en.json` fájlokban vannak (Transloco), a dátumokat és az árakat a `core/i18n/format.ts` formázza a nyelv szerint. A backend az `Accept-Language` fejléc szerint adja a hibaüzeneteket; a szolgáltatások neve és leírása mindkét nyelven tárolva van.
+
+**Telepíthető alkalmazás (PWA).** Éles buildben service worker tárolja a felületet, így gyorsan indul, és telepíthető a telefon kezdőképernyőjére vagy asztali alkalmazásként. Az API-hívásokat nem tárolja, a foglalási adatok mindig frissek. Kipróbálás (a backend fusson):
+
+```powershell
+cd frontend
+npm run build
+npx http-server dist/frontend/browser -p 4300 -P http://localhost:8080
+```
+
+Utána a `http://localhost:4300` címen a böngésző címsorában megjelenik a telepítés ikonja. Az `ng serve` alatt nincs service worker.
 
 | Útvonal | Ki látja | Mit tud |
 | --- | --- | --- |
