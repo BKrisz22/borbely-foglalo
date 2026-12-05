@@ -1,15 +1,12 @@
 <div class="page">
   <div class="head">
-    <h1 class="page-title">Borbélyok</h1>
+    <h1 class="page-title">{{ 'nav.barbers' | transloco }}</h1>
     <button matButton="filled" type="button" (click)="add()">
       <mat-icon>person_add</mat-icon>
-      Új borbély
+      {{ 'barbers.add' | transloco }}
     </button>
   </div>
-  <p class="page-lead">
-    Az új borbély kezdőjelszóval lép be először, és rögtön sajátot kell megadnia. A munkaidejét a
-    Beosztás oldalon állíthatja be ő vagy te.
-  </p>
+  <p class="page-lead">{{ 'barbers.lead' | transloco }}</p>
 
   @if (error(); as message) {
     <div class="form-error" role="alert">
@@ -26,9 +23,9 @@
             <div class="title">
               <span class="name">{{ barber.fullName }}</span>
               @if (!barber.active) {
-                <span class="badge">Kikapcsolva</span>
+                <span class="badge">{{ 'barbers.inactiveBadge' | transloco }}</span>
               } @else if (barber.services.length === 0) {
-                <span class="badge warning">Nincs szolgáltatása, nem foglalható</span>
+                <span class="badge warning">{{ 'barbers.noServicesBadge' | transloco }}</span>
               }
             </div>
             <span class="muted detail">{{ barber.email }}</span>
@@ -36,13 +33,15 @@
               <span class="detail">{{ serviceNames(barber) }}</span>
             }
           </div>
-          <div class="meta">Foglalási határidő: {{ leadTimeLabel(barber.minLeadMinutes) }}</div>
+          <div class="meta">
+            {{ 'barbers.leadTime' | transloco: { value: leadTimeLabel(barber.minLeadMinutes) } }}
+          </div>
           <div class="row-actions">
             <button
               mat-icon-button
               type="button"
-              matTooltip="Módosítás"
-              [attr.aria-label]="barber.fullName + ' adatainak módosítása'"
+              [matTooltip]="'common.edit' | transloco"
+              [attr.aria-label]="'barbers.editLabel' | transloco: { name: barber.fullName }"
               [disabled]="busy() === barber.id"
               (click)="edit(barber)"
             >
@@ -52,8 +51,8 @@
               <button
                 mat-icon-button
                 type="button"
-                matTooltip="Kikapcsolás"
-                [attr.aria-label]="barber.fullName + ' kikapcsolása'"
+                [matTooltip]="'barbers.deactivate' | transloco"
+                [attr.aria-label]="'barbers.deactivateLabel' | transloco: { name: barber.fullName }"
                 [disabled]="busy() === barber.id"
                 (click)="deactivate(barber)"
               >
@@ -63,8 +62,8 @@
               <button
                 mat-icon-button
                 type="button"
-                matTooltip="Visszakapcsolás"
-                [attr.aria-label]="barber.fullName + ' visszakapcsolása'"
+                [matTooltip]="'barbers.reactivate' | transloco"
+                [attr.aria-label]="'barbers.reactivateLabel' | transloco: { name: barber.fullName }"
                 [disabled]="busy() === barber.id"
                 (click)="reactivate(barber)"
               >
@@ -74,7 +73,7 @@
           </div>
         </div>
       } @empty {
-        <p class="empty muted">Még nincs borbély. Vedd fel az elsőt!</p>
+        <p class="empty muted">{{ 'barbers.empty' | transloco }}</p>
       }
     </mat-card>
   } @else if (!error()) {

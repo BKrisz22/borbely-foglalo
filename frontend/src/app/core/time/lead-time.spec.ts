@@ -1,13 +1,28 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
+
+import { translocoTesting } from '../i18n/transloco-testing';
 import { leadTimeLabel, leadTimeOptions } from './lead-time';
 
 describe('leadTimeLabel', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [translocoTesting()] });
+    TestBed.inject(TranslocoService);
+  });
+
   it('percben, órában és napban is olvasható', () => {
-    expect(leadTimeLabel(0)).toBe('Nincs határidő');
-    expect(leadTimeLabel(30)).toBe('30 perc');
-    expect(leadTimeLabel(60)).toBe('1 óra');
-    expect(leadTimeLabel(90)).toBe('1 óra 30 perc');
-    expect(leadTimeLabel(720)).toBe('12 óra');
-    expect(leadTimeLabel(1440)).toBe('1 nap');
+    expect(leadTimeLabel(0, 'hu')).toBe('Nincs határidő');
+    expect(leadTimeLabel(30, 'hu')).toBe('30 perc');
+    expect(leadTimeLabel(60, 'hu')).toBe('1 óra');
+    expect(leadTimeLabel(90, 'hu')).toBe('1 óra 30 perc');
+    expect(leadTimeLabel(720, 'hu')).toBe('12 óra');
+    expect(leadTimeLabel(1440, 'hu')).toBe('1 nap');
+  });
+
+  it('angolul rövidítve', () => {
+    expect(leadTimeLabel(0, 'en')).toBe('No limit');
+    expect(leadTimeLabel(90, 'en')).toBe('1 h 30 min');
+    expect(leadTimeLabel(1440, 'en')).toBe('1 d');
   });
 });
 

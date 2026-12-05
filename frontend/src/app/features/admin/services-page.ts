@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -6,11 +5,17 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { filter, switchMap } from 'rxjs';
 
 import { ServiceOffering } from '../../core/api/api.models';
 import { ServiceOfferingApi } from '../../core/api/service-offering-api';
 import { toProblem } from '../../core/http/problem';
+import { HufPipe } from '../../core/i18n/format.pipes';
+import { LanguageService } from '../../core/i18n/language.service';
+import { localized } from '../../core/i18n/localized';
+import { LocalizedPipe } from '../../core/i18n/localized.pipe';
+import { Translatable, msg } from '../../core/i18n/message';
 import { confirmAction } from '../../core/ui/confirm-dialog';
 import { Notifier } from '../../core/ui/notifier';
 import { openServiceDialog } from './service-dialog';
@@ -22,12 +27,14 @@ import { openServiceDialog } from './service-dialog';
 @Component({
   selector: 'app-services-page',
   imports: [
-    CurrencyPipe,
+    TranslocoPipe,
     MatButtonModule,
     MatCardModule,
     MatIconModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
+    HufPipe,
+    LocalizedPipe,
   ],
   templateUrl: './services-page.html',
   styleUrl: './admin-page.scss',
@@ -36,6 +43,7 @@ export class ServicesPage {
   private readonly api = inject(ServiceOfferingApi);
   private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(Notifier);
+  protected readonly language = inject(LanguageService);
 
   protected readonly services = signal<ServiceOffering[] | null>(null);
   protected readonly error = signal<string | null>(null);
@@ -49,7 +57,7 @@ export class ServicesPage {
   protected add(): void {
     openServiceDialog(this.dialog, null).subscribe((saved) => {
       if (saved) {
-        this.notifier.info(`Felvetted: ${saved.name}.`);
+        this.notifier.info(msg('services.added', { name: this.nameOf(saved) }));
         this.load();
       }
     });
@@ -58,19 +66,18 @@ export class ServicesPage {
   protected edit(service: ServiceOffering): void {
     openServiceDialog(this.dialog, service).subscribe((saved) => {
       if (saved) {
-        this.notifier.info(`Mentve: ${saved.name}.`);
+        this.notifier.info(msg('admin.saved', { name: this.nameOf(saved) }));
         this.load();
       }
     });
   }
 
   protected deactivate(service: ServiceOffering): void {
+    const name = this.nameOf(service);
     confirmAction(this.dialog, {
-      title: 'Kivezeted a szolgáltatást?',
-      message:
-        `„${service.name}” ezután nem foglalható. A már lefoglalt és a korábbi időpontok ` +
-        'megmaradnak, és később visszaveheted.',
-      confirmLabel: 'Kivezetés',
+      title: translate('services.retireTitle'),
+      message: translate('services.retireConfirm', { name }),
+      confirmLabel: translate('services.retire'),
     })
       .pipe(
         filter((confirmed) => confirmed),
@@ -80,7 +87,7 @@ export class ServicesPage {
         }),
       )
       .subscribe({
-        next: () => this.done(`Kivezetve: ${service.name}.`),
+        next: () => this.done(msg('services.retired', { name })),
         error: (error: unknown) => this.failed(error),
       });
   }
@@ -98,7 +105,7 @@ export class ServicesPage {
         active: true,
       })
       .subscribe({
-        next: () => this.done(`Újra foglalható: ${service.name}.`),
+        next: () => this.done(msg('admin.restored', { name: this.nameOf(service) })),
         error: (error: unknown) => this.failed(error),
       });
   }
@@ -113,7 +120,12 @@ export class ServicesPage {
     });
   }
 
-  private done(message: string): void {
+  /** A szolgáltatás neve a választott nyelven, az üzenetekhez. */
+  private nameOf(service: ServiceOffering): string {
+    return localized(service.name, service.nameEn, this.language.current());
+  }
+
+  private done(message: Translatable): void {
     this.busy.set(null);
     this.notifier.info(message);
     this.load();

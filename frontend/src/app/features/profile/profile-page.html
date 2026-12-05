@@ -1,13 +1,11 @@
 <div class="page">
-  <h1 class="page-title">Profilom</h1>
-  <p class="page-lead">
-    A bemutatkozásod a foglalásnál látszik a vendégeknek, a borbély választásakor.
-  </p>
+  <h1 class="page-title">{{ 'nav.profile' | transloco }}</h1>
+  <p class="page-lead">{{ 'profile.lead' | transloco }}</p>
 
   @if (loadError(); as message) {
     <div class="form-error" role="alert">
       <mat-icon>error</mat-icon>
-      <span>{{ message }}</span>
+      <span>{{ message | message }}</span>
     </div>
   }
 
@@ -15,14 +13,14 @@
     <mat-card appearance="outlined" class="card">
       <mat-card-content>
         <dl class="facts">
-          <dt>Név</dt>
+          <dt>{{ 'profile.name' | transloco }}</dt>
           <dd>{{ barber.fullName }}</dd>
-          <dt>E-mail-cím</dt>
+          <dt>{{ 'form.email' | transloco }}</dt>
           <dd>{{ barber.email }}</dd>
-          <dt>Szolgáltatások</dt>
-          <dd>{{ serviceNames() || 'Még nincs beállítva' }}</dd>
+          <dt>{{ 'nav.services' | transloco }}</dt>
+          <dd>{{ serviceNames() || ('profile.notSet' | transloco) }}</dd>
         </dl>
-        <p class="muted note">A nevet és a vállalt szolgáltatásokat a tulajdonos állítja be.</p>
+        <p class="muted note">{{ 'profile.ownerSets' | transloco }}</p>
       </mat-card-content>
     </mat-card>
 
@@ -37,30 +35,27 @@
 
         <form [formGroup]="form" (ngSubmit)="save()" novalidate>
           <mat-form-field class="full" subscriptSizing="dynamic">
-            <mat-label>Bemutatkozás</mat-label>
+            <mat-label>{{ 'profile.bio' | transloco }}</mat-label>
             <textarea matInput formControlName="bio" rows="4" [maxlength]="bioMax"></textarea>
-            <mat-hint>Pár mondat rólad: miben vagy jó, mióta dolgozol.</mat-hint>
+            <mat-hint>{{ 'profile.bioHint' | transloco }}</mat-hint>
             <mat-hint align="end">{{ form.controls.bio.value.length }} / {{ bioMax }}</mat-hint>
             <mat-error>{{ errorMessage(form.controls.bio, messages.bio) }}</mat-error>
           </mat-form-field>
 
           <mat-form-field class="full" subscriptSizing="dynamic">
-            <mat-label>Foglalási határidő</mat-label>
+            <mat-label>{{ 'leadTime.label' | transloco }}</mat-label>
             <mat-select formControlName="minLeadMinutes">
               @for (minutes of leadOptions(); track minutes) {
                 <mat-option [value]="minutes">{{ leadTimeLabel(minutes) }}</mat-option>
               }
             </mat-select>
-            <mat-hint
-              >A vendég legalább ennyivel a kezdés előtt foglalhat. A telefonos foglalásra nem
-              vonatkozik.</mat-hint
-            >
+            <mat-hint>{{ 'profile.leadTimeHint' | transloco }}</mat-hint>
             <mat-error>{{ errorMessage(form.controls.minLeadMinutes) }}</mat-error>
           </mat-form-field>
 
           <div class="actions">
             <button matButton="filled" type="submit" [disabled]="saving() || form.pristine">
-              {{ saving() ? 'Mentés…' : 'Mentés' }}
+              {{ (saving() ? 'form.saving' : 'common.save') | transloco }}
             </button>
           </div>
         </form>

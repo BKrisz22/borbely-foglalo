@@ -1,9 +1,6 @@
-import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import localeHu from '@angular/common/locales/hu';
 import {
   ApplicationConfig,
-  LOCALE_ID,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
@@ -21,10 +18,6 @@ import { acceptLanguageInterceptor, provideI18n } from './core/i18n/i18n.provide
 import { AppTitleStrategy } from './core/ui/app-title-strategy';
 import { provideDateAdapter } from './core/ui/date-adapter';
 
-// Magyar formátum az Angular saját pipe-jaihoz (DatePipe, CurrencyPipe), amíg minden oldal át nem
-// áll a nyelvváltást követő Transloco Locale pipe-okra.
-registerLocaleData(localeHu);
-
 const formFieldDefaults: MatFormFieldDefaultOptions = { appearance: 'outline' };
 
 export const appConfig: ApplicationConfig = {
@@ -33,8 +26,8 @@ export const appConfig: ApplicationConfig = {
     // withComponentInputBinding: az útvonal paraméterei, a query és a data a komponens inputjaiba kerül.
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor, acceptLanguageInterceptor])),
+    // Szövegek, dátum- és pénzformátum a választott nyelven (core/i18n).
     ...provideI18n(),
-    { provide: LOCALE_ID, useValue: 'hu' },
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: formFieldDefaults },
     // A Material naptár hétfői hétkezdettel; a nyelvét a LanguageService állítja.

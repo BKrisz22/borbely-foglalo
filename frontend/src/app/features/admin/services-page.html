@@ -1,15 +1,12 @@
 <div class="page">
   <div class="head">
-    <h1 class="page-title">Szolgáltatások</h1>
+    <h1 class="page-title">{{ 'nav.services' | transloco }}</h1>
     <button matButton="filled" type="button" (click)="add()">
       <mat-icon>add</mat-icon>
-      Új szolgáltatás
+      {{ 'services.add' | transloco }}
     </button>
   </div>
-  <p class="page-lead">
-    A vendégek az aktív szolgáltatások közül foglalhatnak. Hogy ki melyiket vállalja, a Borbélyok
-    oldalon állíthatod be.
-  </p>
+  <p class="page-lead">{{ 'services.lead' | transloco }}</p>
 
   @if (error(); as message) {
     <div class="form-error" role="alert">
@@ -21,29 +18,38 @@
   @if (services(); as services) {
     <mat-card appearance="outlined" class="list">
       @for (service of services; track service.id) {
+        @let name = service.name | localized: service.nameEn;
         <div class="row" [class.inactive]="!service.active">
           <div class="main">
             <div class="title">
-              <span class="name">{{ service.name }}</span>
+              <span class="name">{{ name }}</span>
               @if (!service.active) {
-                <span class="badge">Kivezetve</span>
+                <span class="badge">{{ 'services.retiredBadge' | transloco }}</span>
               }
             </div>
-            <span class="muted detail">Angolul: {{ service.nameEn }}</span>
-            @if (service.description) {
-              <span class="muted detail">{{ service.description }}</span>
+            <!-- A tulajdonos mindkét nevet látja: a választott nyelvűt és a másikat. -->
+            <span class="muted detail">
+              @if (language.current() === 'en') {
+                {{ 'services.inHungarian' | transloco: { name: service.name } }}
+              } @else {
+                {{ 'services.inEnglish' | transloco: { name: service.nameEn } }}
+              }
+            </span>
+            @let description = service.description | localized: service.descriptionEn;
+            @if (description) {
+              <span class="muted detail">{{ description }}</span>
             }
           </div>
           <div class="meta">
-            {{ service.durationMinutes }} perc ·
-            {{ service.priceHuf | currency: 'HUF' : 'symbol' : '1.0-0' }}
+            {{ 'common.minutes' | transloco: { minutes: service.durationMinutes } }} ·
+            {{ service.priceHuf | huf }}
           </div>
           <div class="row-actions">
             <button
               mat-icon-button
               type="button"
-              matTooltip="Módosítás"
-              [attr.aria-label]="service.name + ' módosítása'"
+              [matTooltip]="'common.edit' | transloco"
+              [attr.aria-label]="'services.editLabel' | transloco: { name: name }"
               [disabled]="busy() === service.id"
               (click)="edit(service)"
             >
@@ -53,8 +59,8 @@
               <button
                 mat-icon-button
                 type="button"
-                matTooltip="Kivezetés"
-                [attr.aria-label]="service.name + ' kivezetése'"
+                [matTooltip]="'services.retire' | transloco"
+                [attr.aria-label]="'services.retireLabel' | transloco: { name: name }"
                 [disabled]="busy() === service.id"
                 (click)="deactivate(service)"
               >
@@ -64,8 +70,8 @@
               <button
                 mat-icon-button
                 type="button"
-                matTooltip="Visszavétel"
-                [attr.aria-label]="service.name + ' visszavétele'"
+                [matTooltip]="'services.restore' | transloco"
+                [attr.aria-label]="'services.restoreLabel' | transloco: { name: name }"
                 [disabled]="busy() === service.id"
                 (click)="reactivate(service)"
               >
@@ -75,7 +81,7 @@
           </div>
         </div>
       } @empty {
-        <p class="empty muted">Még nincs szolgáltatás. Vedd fel az elsőt!</p>
+        <p class="empty muted">{{ 'services.empty' | transloco }}</p>
       }
     </mat-card>
   } @else if (!error()) {

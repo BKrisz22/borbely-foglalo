@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { filter, forkJoin, switchMap } from 'rxjs';
 
 import { BarberDetails, ServiceOffering } from '../../core/api/api.models';
@@ -13,6 +14,7 @@ import { ServiceOfferingApi } from '../../core/api/service-offering-api';
 import { toProblem } from '../../core/http/problem';
 import { LanguageService } from '../../core/i18n/language.service';
 import { localized } from '../../core/i18n/localized';
+import { Translatable, msg } from '../../core/i18n/message';
 import { leadTimeLabel } from '../../core/time/lead-time';
 import { confirmAction } from '../../core/ui/confirm-dialog';
 import { Notifier } from '../../core/ui/notifier';
@@ -26,6 +28,7 @@ import { openBarberDialog } from './barber-dialog';
 @Component({
   selector: 'app-barbers-page',
   imports: [
+    TranslocoPipe,
     MatButtonModule,
     MatCardModule,
     MatIconModule,
@@ -43,7 +46,8 @@ export class BarbersPage {
   private readonly notifier = inject(Notifier);
   private readonly language = inject(LanguageService);
 
-  protected readonly leadTimeLabel = leadTimeLabel;
+  protected readonly leadTimeLabel = (minutes: number) =>
+    leadTimeLabel(minutes, this.language.current());
   protected readonly barbers = signal<BarberDetails[] | null>(null);
   private readonly services = signal<ServiceOffering[]>([]);
   protected readonly error = signal<string | null>(null);
@@ -65,9 +69,7 @@ export class BarbersPage {
     openBarberDialog(this.dialog, { barber: null, services: this.services() }).subscribe(
       (saved) => {
         if (saved) {
-          this.changed(
-            `Felvetted: ${saved.fullName}. Az első belépéskor új jelszót kell megadnia.`,
-          );
+          this.changed(msg('barbers.added', { name: saved.fullName }));
         }
       },
     );
@@ -76,19 +78,16 @@ export class BarbersPage {
   protected edit(barber: BarberDetails): void {
     openBarberDialog(this.dialog, { barber, services: this.services() }).subscribe((saved) => {
       if (saved) {
-        this.changed(`Mentve: ${saved.fullName}.`);
+        this.changed(msg('admin.saved', { name: saved.fullName }));
       }
     });
   }
 
   protected deactivate(barber: BarberDetails): void {
     confirmAction(this.dialog, {
-      title: 'Kikapcsolod a borbélyt?',
-      message:
-        `${barber.fullName} ezután nem foglalható, és nem jelenik meg a vendégeknek. A korábbi ` +
-        'foglalásai megmaradnak; a jövőbelieket előtte érdemes a Naptárban lemondani. ' +
-        'Később visszakapcsolhatod.',
-      confirmLabel: 'Kikapcsolás',
+      title: translate('barbers.deactivateTitle'),
+      message: translate('barbers.deactivateConfirm', { name: barber.fullName }),
+      confirmLabel: translate('barbers.deactivate'),
     })
       .pipe(
         filter((confirmed) => confirmed),
@@ -98,7 +97,7 @@ export class BarbersPage {
         }),
       )
       .subscribe({
-        next: () => this.changed(`Kikapcsolva: ${barber.fullName}.`),
+        next: () => this.changed(msg('barbers.deactivated', { name: barber.fullName })),
         error: (error: unknown) => this.failed(error),
       });
   }
@@ -113,7 +112,7 @@ export class BarbersPage {
         active: true,
       })
       .subscribe({
-        next: () => this.changed(`Újra foglalható: ${barber.fullName}.`),
+        next: () => this.changed(msg('admin.restored', { name: barber.fullName })),
         error: (error: unknown) => this.failed(error),
       });
   }
@@ -130,7 +129,7 @@ export class BarbersPage {
   }
 
   /** Sikeres változtatás után: üzenet, újratöltés, és a naptár borbélyválasztója is frissül. */
-  private changed(message: string): void {
+  private changed(message: Translatable): void {
     this.busy.set(null);
     this.notifier.info(message);
     this.staffBarbers.invalidate();

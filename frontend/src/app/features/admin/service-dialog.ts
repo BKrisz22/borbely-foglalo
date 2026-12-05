@@ -10,12 +10,14 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable, map } from 'rxjs';
 
 import { ServiceOffering, ServiceOfferingRequest } from '../../core/api/api.models';
 import { ServiceOfferingApi } from '../../core/api/service-offering-api';
 import { applyFieldErrors, errorMessage } from '../../core/forms/form-errors';
 import { toProblem } from '../../core/http/problem';
+import { msg } from '../../core/i18n/message';
 
 const NAME_MAX = 100;
 const DESCRIPTION_MAX = 500;
@@ -31,9 +33,10 @@ const DURATION_MAX = 480;
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    TranslocoPipe,
   ],
   template: `
-    <h2 mat-dialog-title>{{ service ? 'Szolgáltatás módosítása' : 'Új szolgáltatás' }}</h2>
+    <h2 mat-dialog-title>{{ (service ? 'services.editTitle' : 'services.add') | transloco }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
       <mat-dialog-content>
         @if (error(); as message) {
@@ -44,18 +47,18 @@ const DURATION_MAX = 480;
         }
         <div class="pair">
           <mat-form-field>
-            <mat-label>Név</mat-label>
+            <mat-label>{{ 'services.name' | transloco }}</mat-label>
             <input matInput formControlName="name" [maxlength]="nameMax" cdkFocusInitial />
             <mat-error>{{ errorMessage(form.controls.name, messages.name) }}</mat-error>
           </mat-form-field>
           <mat-form-field>
-            <mat-label>Angol név</mat-label>
+            <mat-label>{{ 'services.nameEn' | transloco }}</mat-label>
             <input matInput formControlName="nameEn" lang="en" [maxlength]="nameMax" />
             <mat-error>{{ errorMessage(form.controls.nameEn, messages.nameEn) }}</mat-error>
           </mat-form-field>
         </div>
         <mat-form-field class="full">
-          <mat-label>Leírás (nem kötelező)</mat-label>
+          <mat-label>{{ 'services.description' | transloco }}</mat-label>
           <textarea
             matInput
             formControlName="description"
@@ -65,7 +68,7 @@ const DURATION_MAX = 480;
           <mat-error>{{ errorMessage(form.controls.description) }}</mat-error>
         </mat-form-field>
         <mat-form-field class="full">
-          <mat-label>Angol leírás (nem kötelező)</mat-label>
+          <mat-label>{{ 'services.descriptionEn' | transloco }}</mat-label>
           <textarea
             matInput
             formControlName="descriptionEn"
@@ -73,12 +76,12 @@ const DURATION_MAX = 480;
             rows="2"
             [maxlength]="descriptionMax"
           ></textarea>
-          <mat-hint>Ha üres, az angol felületen a magyar leírás látszik.</mat-hint>
+          <mat-hint>{{ 'services.descriptionEnHint' | transloco }}</mat-hint>
           <mat-error>{{ errorMessage(form.controls.descriptionEn) }}</mat-error>
         </mat-form-field>
         <div class="pair">
           <mat-form-field subscriptSizing="dynamic">
-            <mat-label>Időtartam</mat-label>
+            <mat-label>{{ 'services.duration' | transloco }}</mat-label>
             <input
               matInput
               type="number"
@@ -87,24 +90,24 @@ const DURATION_MAX = 480;
               [max]="durationMax"
               step="5"
             />
-            <span matTextSuffix>perc</span>
-            <mat-hint>A naptár negyedórás rácsot használ (15, 30, 45…).</mat-hint>
+            <span matTextSuffix>{{ 'services.minutesSuffix' | transloco }}</span>
+            <mat-hint>{{ 'services.durationHint' | transloco }}</mat-hint>
             <mat-error>{{
               errorMessage(form.controls.durationMinutes, messages.durationMinutes)
             }}</mat-error>
           </mat-form-field>
           <mat-form-field subscriptSizing="dynamic">
-            <mat-label>Ár</mat-label>
+            <mat-label>{{ 'booking.price' | transloco }}</mat-label>
             <input matInput type="number" formControlName="priceHuf" min="0" step="100" />
-            <span matTextSuffix>Ft</span>
+            <span matTextSuffix>{{ 'services.currencySuffix' | transloco }}</span>
             <mat-error>{{ errorMessage(form.controls.priceHuf, messages.priceHuf) }}</mat-error>
           </mat-form-field>
         </div>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button matButton type="button" mat-dialog-close>Mégse</button>
+        <button matButton type="button" mat-dialog-close>{{ 'common.cancel' | transloco }}</button>
         <button matButton="filled" type="submit" [disabled]="saving()">
-          {{ saving() ? 'Mentés…' : 'Mentés' }}
+          {{ (saving() ? 'form.saving' : 'common.save') | transloco }}
         </button>
       </mat-dialog-actions>
     </form>
@@ -152,14 +155,14 @@ export class ServiceDialog {
     priceHuf: [this.service?.priceHuf ?? 0, [Validators.required, Validators.min(0)]],
   });
   protected readonly messages = {
-    name: { required: 'Add meg a szolgáltatás nevét.' },
-    nameEn: { required: 'Add meg az angol nevét is.' },
+    name: { required: msg('services.nameRequired') },
+    nameEn: { required: msg('services.nameEnRequired') },
     durationMinutes: {
-      required: 'Add meg az időtartamot.',
-      min: 'Legalább 1 perc.',
-      max: `Legfeljebb ${DURATION_MAX} perc.`,
+      required: msg('services.durationRequired'),
+      min: msg('services.durationMin'),
+      max: msg('services.durationMax', { max: DURATION_MAX }),
     },
-    priceHuf: { required: 'Add meg az árat.', min: 'Az ár nem lehet negatív.' },
+    priceHuf: { required: msg('services.priceRequired'), min: msg('services.priceMin') },
   };
 
   protected save(): void {

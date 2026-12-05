@@ -14,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable, map, of, switchMap } from 'rxjs';
 
 import { BarberDetails, ServiceOffering } from '../../core/api/api.models';
@@ -21,7 +22,9 @@ import { BarberApi } from '../../core/api/barber-api';
 import { applyFieldErrors, errorMessage } from '../../core/forms/form-errors';
 import { PASSWORD_HINT, strongPassword } from '../../core/forms/validators';
 import { toProblem } from '../../core/http/problem';
+import { LanguageService } from '../../core/i18n/language.service';
 import { LocalizedPipe } from '../../core/i18n/localized.pipe';
+import { msg } from '../../core/i18n/message';
 import { MessagePipe } from '../../core/i18n/message.pipe';
 import { leadTimeLabel, leadTimeOptions } from '../../core/time/lead-time';
 import { generateInitialPassword } from './initial-password';
@@ -54,6 +57,7 @@ const EMAIL_MAX = 254;
     MatInputModule,
     MatSelectModule,
     MatTooltipModule,
+    TranslocoPipe,
     LocalizedPipe,
     MessagePipe,
   ],
@@ -86,12 +90,14 @@ export class BarberDialog {
   private readonly dialogRef = inject<MatDialogRef<BarberDialog, BarberDetails>>(MatDialogRef);
   protected readonly data = inject<BarberDialogData>(MAT_DIALOG_DATA);
   protected readonly barber = this.data.barber;
+  private readonly language = inject(LanguageService);
 
   protected readonly nameMax = NAME_MAX;
   protected readonly bioMax = BIO_MAX;
   protected readonly passwordHint = PASSWORD_HINT;
   protected readonly errorMessage = errorMessage;
-  protected readonly leadTimeLabel = leadTimeLabel;
+  protected readonly leadTimeLabel = (minutes: number) =>
+    leadTimeLabel(minutes, this.language.current());
   protected readonly leadOptions = leadTimeOptions(this.barber?.minLeadMinutes);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -113,9 +119,9 @@ export class BarberDialog {
     minLeadMinutes: [this.barber?.minLeadMinutes ?? 60, Validators.required],
   });
   protected readonly messages = {
-    email: { required: 'Add meg az e-mail-címet.', email: 'Érvénytelen e-mail-cím.' },
-    fullName: { required: 'Add meg a nevet.' },
-    bio: { maxlength: `Legfeljebb ${BIO_MAX} karakter lehet.` },
+    email: { required: msg('barbers.emailRequired'), email: msg('form.emailInvalid') },
+    fullName: { required: msg('barbers.nameRequired') },
+    bio: { maxlength: msg('form.tooLong', { max: BIO_MAX }) },
   };
 
   constructor() {

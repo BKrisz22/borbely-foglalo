@@ -8,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { BarberDetails } from '../../core/api/api.models';
 import { BarberApi } from '../../core/api/barber-api';
@@ -16,6 +17,8 @@ import { applyFieldErrors, errorMessage } from '../../core/forms/form-errors';
 import { toProblem } from '../../core/http/problem';
 import { LanguageService } from '../../core/i18n/language.service';
 import { localized } from '../../core/i18n/localized';
+import { Message, msg } from '../../core/i18n/message';
+import { MessagePipe } from '../../core/i18n/message.pipe';
 import { leadTimeLabel, leadTimeOptions } from '../../core/time/lead-time';
 import { Notifier } from '../../core/ui/notifier';
 
@@ -29,6 +32,8 @@ const BIO_MAX = 500;
   selector: 'app-profile-page',
   imports: [
     ReactiveFormsModule,
+    TranslocoPipe,
+    MessagePipe,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
@@ -47,11 +52,13 @@ export class ProfilePage {
   private readonly language = inject(LanguageService);
 
   protected readonly bioMax = BIO_MAX;
-  protected readonly leadTimeLabel = leadTimeLabel;
+  protected readonly leadTimeLabel = (minutes: number) =>
+    leadTimeLabel(minutes, this.language.current());
   protected readonly errorMessage = errorMessage;
 
   protected readonly barber = signal<BarberDetails | null>(null);
-  protected readonly loadError = signal<string | null>(null);
+  /** Betöltési hiba: a szerveré, vagy saját fordítási kulcs. */
+  protected readonly loadError = signal<Message | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly leadOptions = signal<number[]>(leadTimeOptions());
@@ -69,13 +76,13 @@ export class ProfilePage {
     minLeadMinutes: [60, Validators.required],
   });
   protected readonly messages = {
-    bio: { maxlength: `Legfeljebb ${BIO_MAX} karakter lehet.` },
+    bio: { maxlength: msg('form.tooLong', { max: BIO_MAX }) },
   };
 
   constructor() {
     const barberId = this.auth.user()?.barberId;
     if (barberId === null || barberId === undefined) {
-      this.loadError.set('Ehhez a fiókhoz nem tartozik borbélyprofil.');
+      this.loadError.set(msg('profile.noProfile'));
       return;
     }
     this.api
@@ -105,7 +112,7 @@ export class ProfilePage {
         next: (updated) => {
           this.saving.set(false);
           this.fill(updated);
-          this.notifier.info('A profilod mentve.');
+          this.notifier.info(msg('profile.saved'));
         },
         error: (error: unknown) => {
           const problem = toProblem(error);

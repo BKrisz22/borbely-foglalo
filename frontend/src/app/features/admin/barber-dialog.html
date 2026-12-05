@@ -1,4 +1,10 @@
-<h2 mat-dialog-title>{{ barber ? barber.fullName + ' adatai' : 'Új borbély' }}</h2>
+<h2 mat-dialog-title>
+  @if (barber) {
+    {{ 'barbers.editTitle' | transloco: { name: barber.fullName } }}
+  } @else {
+    {{ 'barbers.add' | transloco }}
+  }
+</h2>
 <form [formGroup]="form" (ngSubmit)="save()" novalidate>
   <mat-dialog-content>
     @if (error(); as message) {
@@ -10,21 +16,21 @@
 
     @if (!barber) {
       <mat-form-field class="full">
-        <mat-label>E-mail-cím</mat-label>
+        <mat-label>{{ 'form.email' | transloco }}</mat-label>
         <input matInput type="email" formControlName="email" autocomplete="off" cdkFocusInitial />
-        <mat-hint>Ezzel lép be.</mat-hint>
+        <mat-hint>{{ 'barbers.emailHint' | transloco }}</mat-hint>
         <mat-error>{{ errorMessage(form.controls.email, messages.email) }}</mat-error>
       </mat-form-field>
 
       <mat-form-field class="full" subscriptSizing="dynamic">
-        <mat-label>Kezdőjelszó</mat-label>
+        <mat-label>{{ 'barbers.initialPassword' | transloco }}</mat-label>
         <input matInput formControlName="initialPassword" autocomplete="off" spellcheck="false" />
         <button
           mat-icon-button
           matSuffix
           type="button"
-          matTooltip="Másolás"
-          aria-label="Kezdőjelszó másolása"
+          [matTooltip]="'common.copy' | transloco"
+          [attr.aria-label]="'barbers.copyPassword' | transloco"
           [cdkCopyToClipboard]="form.controls.initialPassword.value"
         >
           <mat-icon>content_copy</mat-icon>
@@ -33,45 +39,44 @@
           mat-icon-button
           matSuffix
           type="button"
-          matTooltip="Új jelszó"
-          aria-label="Új kezdőjelszó"
+          [matTooltip]="'barbers.newPassword' | transloco"
+          [attr.aria-label]="'barbers.newPasswordLabel' | transloco"
           (click)="newPassword()"
         >
           <mat-icon>autorenew</mat-icon>
         </button>
-        <mat-hint
-          >Add át a borbélynak; az első belépéskor le kell cserélnie.
-          {{ passwordHint | message }}</mat-hint
-        >
+        <mat-hint>
+          {{ 'barbers.passwordHandOver' | transloco }} {{ passwordHint | message }}
+        </mat-hint>
         <mat-error>{{ errorMessage(form.controls.initialPassword) }}</mat-error>
       </mat-form-field>
     }
 
     <mat-form-field class="full">
-      <mat-label>Név</mat-label>
+      <mat-label>{{ 'barbers.name' | transloco }}</mat-label>
       <input matInput formControlName="fullName" [maxlength]="nameMax" />
       <mat-error>{{ errorMessage(form.controls.fullName, messages.fullName) }}</mat-error>
     </mat-form-field>
 
     <mat-form-field class="full">
-      <mat-label>Bemutatkozás (nem kötelező)</mat-label>
+      <mat-label>{{ 'barbers.bio' | transloco }}</mat-label>
       <textarea matInput formControlName="bio" rows="3" [maxlength]="bioMax"></textarea>
       <mat-hint align="end">{{ form.controls.bio.value.length }} / {{ bioMax }}</mat-hint>
       <mat-error>{{ errorMessage(form.controls.bio, messages.bio) }}</mat-error>
     </mat-form-field>
 
     <mat-form-field class="full" subscriptSizing="dynamic">
-      <mat-label>Foglalási határidő</mat-label>
+      <mat-label>{{ 'leadTime.label' | transloco }}</mat-label>
       <mat-select formControlName="minLeadMinutes">
         @for (minutes of leadOptions; track minutes) {
           <mat-option [value]="minutes">{{ leadTimeLabel(minutes) }}</mat-option>
         }
       </mat-select>
-      <mat-hint>Legalább ennyivel a kezdés előtt foglalhat a vendég.</mat-hint>
+      <mat-hint>{{ 'leadTime.hint' | transloco }}</mat-hint>
     </mat-form-field>
 
     <fieldset class="services">
-      <legend>Vállalt szolgáltatások</legend>
+      <legend>{{ 'barbers.servicesLegend' | transloco }}</legend>
       @for (service of serviceChoices; track service.id) {
         <mat-checkbox
           [checked]="selected().has(service.id)"
@@ -79,20 +84,18 @@
         >
           {{ service.name | localized: service.nameEn }}
           @if (!service.active) {
-            <span class="muted">(kivezetve)</span>
+            <span class="muted">{{ 'barbers.retiredSuffix' | transloco }}</span>
           }
         </mat-checkbox>
       } @empty {
-        <p class="muted">
-          Még nincs szolgáltatás; előbb a Szolgáltatások oldalon vegyél fel egyet.
-        </p>
+        <p class="muted">{{ 'barbers.noServicesYet' | transloco }}</p>
       }
     </fieldset>
   </mat-dialog-content>
   <mat-dialog-actions align="end">
-    <button matButton type="button" mat-dialog-close>Mégse</button>
+    <button matButton type="button" mat-dialog-close>{{ 'common.cancel' | transloco }}</button>
     <button matButton="filled" type="submit" [disabled]="saving()">
-      {{ saving() ? 'Mentés…' : barber ? 'Mentés' : 'Felvétel' }}
+      {{ (saving() ? 'form.saving' : barber ? 'common.save' : 'barbers.submitNew') | transloco }}
     </button>
   </mat-dialog-actions>
 </form>
