@@ -33,6 +33,7 @@
               <span class="muted">{{ booking.barberName }} · {{ booking.priceHuf | huf }}</span>
             </div>
             <div class="actions">
+              <app-add-to-calendar [booking]="booking" />
               @if (canCancel(booking)) {
                 <button
                   matButton="outlined"

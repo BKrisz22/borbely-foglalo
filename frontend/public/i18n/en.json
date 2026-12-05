@@ -198,6 +198,12 @@
     "keep": "Keep it",
     "cancelled": "Your booking has been cancelled."
   },
+  "addToCalendar": {
+    "button": "Add to calendar",
+    "google": "Google Calendar",
+    "file": "Download (.ics): Apple, Outlook",
+    "details": "Booked with Barber booking. You can cancel up to {{hours}} hours before the start."
+  },
   "staff": {
     "barber": "Barber",
     "legend": "Legend",

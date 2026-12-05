@@ -21,6 +21,7 @@ import { addDays, startOfDay, toIsoDate } from '../../core/time/local-date';
 import { shopDate, shopTime } from '../../core/time/shop-time';
 import { confirmAction } from '../../core/ui/confirm-dialog';
 import { Notifier } from '../../core/ui/notifier';
+import { AddToCalendar } from './add-to-calendar';
 import {
   CANCEL_DEADLINE_HOURS,
   canCustomerCancel,
@@ -45,6 +46,7 @@ const AHEAD_DAYS = 31;
     MatProgressSpinnerModule,
     HufPipe,
     LocalizedPipe,
+    AddToCalendar,
   ],
   templateUrl: './my-bookings-page.html',
   styleUrl: './my-bookings-page.scss',

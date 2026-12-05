@@ -39,6 +39,11 @@ export class BookingApi {
     return this.http.get<Booking[]>('/api/bookings', { params });
   }
 
+  /** A foglalás naptárfájlként (.ics); a szöveg nyelvét az Accept-Language fejléc adja. */
+  calendarFile(id: number): Observable<Blob> {
+    return this.http.get(`/api/bookings/${id}/calendar`, { responseType: 'blob' });
+  }
+
   cancel(id: number): Observable<Booking> {
     return this.http.post<Booking>(`/api/bookings/${id}/cancel`, null);
   }

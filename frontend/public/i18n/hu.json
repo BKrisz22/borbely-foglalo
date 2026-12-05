@@ -198,6 +198,12 @@
     "keep": "Mégse",
     "cancelled": "Lemondtad a foglalást."
   },
+  "addToCalendar": {
+    "button": "Naptárba",
+    "google": "Google Naptár",
+    "file": "Letöltés (.ics): Apple, Outlook",
+    "details": "Foglalás a Borbély időpontfoglalóban. Lemondani legkésőbb {{hours}} órával a kezdés előtt lehet."
+  },
   "staff": {
     "barber": "Borbély",
     "legend": "Jelmagyarázat",

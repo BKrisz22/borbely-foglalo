@@ -5,12 +5,17 @@ import hu.szakdolgozat.borbely.booking.dto.BookingResponse;
 import hu.szakdolgozat.borbely.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * A foglalások végpontjai ({@code /api/bookings}). Mindegyikhez bejelentkezés kell; hogy ki mit
@@ -20,10 +25,14 @@ import java.util.List;
 @RequestMapping("/api/bookings")
 public class BookingController {
 
-    private final BookingService bookings;
+    private static final MediaType TEXT_CALENDAR = new MediaType("text", "calendar", StandardCharsets.UTF_8);
 
-    public BookingController(BookingService bookings) {
+    private final BookingService bookings;
+    private final BookingCalendar calendar;
+
+    public BookingController(BookingService bookings, BookingCalendar calendar) {
         this.bookings = bookings;
+        this.calendar = calendar;
     }
 
     @PostMapping
@@ -46,6 +55,20 @@ public class BookingController {
     @GetMapping("/{id}")
     public BookingResponse get(@PathVariable("id") Long id, CurrentUser actor) {
         return bookings.get(id, actor);
+    }
+
+    /**
+     * A foglalás naptárfájlként (.ics), a saját naptárba vételhez. Ugyanaz láthatja, aki a
+     * foglalást; a szöveg nyelvét az {@code Accept-Language} fejléc adja.
+     */
+    @GetMapping("/{id}/calendar")
+    public ResponseEntity<String> calendar(@PathVariable("id") Long id, CurrentUser actor, Locale locale) {
+        String ics = calendar.export(bookings.get(id, actor), locale);
+        ContentDisposition file = ContentDisposition.attachment().filename("foglalas-" + id + ".ics").build();
+        return ResponseEntity.ok()
+                .contentType(TEXT_CALENDAR)
+                .header(HttpHeaders.CONTENT_DISPOSITION, file.toString())
+                .body(ics);
     }
 
     @PostMapping("/{id}/cancel")

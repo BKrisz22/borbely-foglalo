@@ -4,6 +4,7 @@ import hu.szakdolgozat.borbely.booking.Booking;
 import hu.szakdolgozat.borbely.booking.BookingStatus;
 
 import java.time.Instant;
+import java.util.Locale;
 
 /**
  * Egy foglalás, ahogy a vendég, a borbély és a tulajdonos látja. Az időpontok UTC-ben mennek ki;
@@ -24,6 +25,12 @@ public record BookingResponse(
         BookingStatus status,
         Instant cancelledAt
 ) {
+
+    /** A szolgáltatás neve az adott nyelven; ha nincs angol neve, a magyar. */
+    public String serviceNameIn(Locale locale) {
+        boolean english = "en".equals(locale.getLanguage());
+        return english && serviceNameEn != null && !serviceNameEn.isBlank() ? serviceNameEn : serviceName;
+    }
 
     public static BookingResponse from(Booking booking) {
         return new BookingResponse(

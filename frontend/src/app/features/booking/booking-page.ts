@@ -17,6 +17,7 @@ import { LocalizedPipe } from '../../core/i18n/localized.pipe';
 import { msg } from '../../core/i18n/message';
 import { MessagePipe } from '../../core/i18n/message.pipe';
 import { initials } from '../../core/ui/initials';
+import { AddToCalendar } from '../my-bookings/add-to-calendar';
 import { BookingFlow, HORIZON_DAYS, Step } from './booking-flow';
 import { serviceSummary, timeSummary } from './booking-selection';
 import { CustomerPicker } from './customer-picker';
@@ -44,6 +45,7 @@ const CANCEL_DEADLINE_HOURS = 24;
     MatDatepickerModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    AddToCalendar,
     CustomerPicker,
     StepHeader,
     FullDatePipe,

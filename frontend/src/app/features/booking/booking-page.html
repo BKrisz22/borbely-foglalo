@@ -19,6 +19,11 @@
           <p class="muted">{{ 'booking.guest' | transloco: { name: guest.fullName } }}</p>
         }
         <div class="actions centered">
+          @if (booked(); as booking) {
+            @if (!isStaff()) {
+              <app-add-to-calendar [booking]="booking" />
+            }
+          }
           @if (isStaff()) {
             <a matButton="filled" routerLink="/naptar">{{ 'nav.calendar' | transloco }}</a>
           } @else {

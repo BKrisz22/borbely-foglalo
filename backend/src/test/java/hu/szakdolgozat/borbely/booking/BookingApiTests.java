@@ -11,9 +11,11 @@ import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assumptions.assumeThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -162,6 +164,23 @@ class BookingApiTests extends BookingTestSupport {
         mockMvc.perform(get("/api/bookings/1").with(bearer(belaToken))).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/bookings/1").with(bearer(barber2Token))).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/bookings/1")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void aBookingCanBeDownloadedAsACalendarFileByThoseWhoSeeIt() throws Exception {
+        open(1, day, "09:00", "12:00");
+        mockMvc.perform(book(1, HAIRCUT, at(day, "09:00"), null).with(bearer(vilmaToken)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/bookings/1/calendar").with(bearer(vilmaToken)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/calendar"))
+                .andExpect(header().string("Content-Disposition", containsString("foglalas-1.ics")))
+                .andExpect(content().string(containsString("SUMMARY:Hajvágás – Kovács Péter")));
+        mockMvc.perform(get("/api/bookings/1/calendar").with(bearer(vilmaToken)).header("Accept-Language", "en"))
+                .andExpect(content().string(containsString("SUMMARY:Haircut – Kovács Péter")));
+        mockMvc.perform(get("/api/bookings/1/calendar").with(bearer(belaToken)))
+                .andExpect(status().isNotFound());
     }
 
     @Test
